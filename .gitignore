@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-showcase
+test-results
+playwright-report
+.shots
+*.zip
+.DS_Store

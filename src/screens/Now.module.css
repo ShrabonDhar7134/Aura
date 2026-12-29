@@ -1,0 +1,47 @@
+.hero { position: relative; z-index: 1; height: calc(100svh - 204px - env(safe-area-inset-bottom, 0px)); min-height: 500px; display: flex; flex-direction: column; }
+.say { position: relative; z-index: 3; padding: calc(80px + env(safe-area-inset-top, 0px)) var(--gutter) 0; pointer-events: none; }
+.say button, .say a, .why, .trouble { pointer-events: auto; }
+.arc { position: relative; flex: 1; min-height: 190px; margin-top: 18px; }
+.because { position: relative; margin-top: 10px; }
+.because ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.chip { min-height: 44px; font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 9px) / 100% 2px no-repeat; transition: background-size var(--quick), transform var(--quick); }
+.chip:hover { background-size: 100% 4px; }
+.chip:active { transform: translateY(1px); }
+.chip[aria-expanded='true'] { background-size: 100% 6px; }
+.why { position: absolute; z-index: 4; left: 0; top: calc(100% + 8px); width: min(100%, 420px); display: none; background: var(--surface); color: var(--ink); padding: 16px 8px 16px 18px; gap: 6px; border-radius: 4px 18px 18px 18px; }
+.why[data-open] { display: flex; align-items: flex-start; animation: pop var(--panel) var(--ease); }
+.why button { flex: none; width: 44px; height: 44px; margin: -10px 0; display: grid; place-items: center; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } }
+.trouble { margin-top: 18px; max-width: 460px; background: var(--surface); padding: 18px; border-radius: 4px 18px 18px 18px; display: grid; gap: 14px; }
+.trouble div { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.earth { position: relative; z-index: 2; }
+.edge { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 14px; fill: var(--bg, var(--surface)); }
+.controls { position: relative; background: var(--surface); display: flex; align-items: center; gap: 4px; padding: 6px var(--gutter) 4px; }
+.play { flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; background: var(--ink); color: var(--surface); border-radius: 99px; padding: 0 18px 0 14px; transition: transform var(--quick) var(--ease); }
+.play:active { transform: scale(0.96); }
+.stops { display: flex; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--gutter) * -1); padding-right: var(--gutter); }
+.stops button { flex: none; min-height: 48px; padding: 0 11px; font-weight: 600; font-size: 0.9375rem; }
+.stops button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.core { display: flex; gap: 3px; padding: 2px var(--gutter) 12px; background: var(--surface); }
+.core a { flex: 1 1 0; min-width: 40px; height: 46px; display: flex; align-items: flex-end; padding: 0 0 6px 7px; font-size: 0.8125rem; font-weight: 600; line-height: 1; text-decoration: none; overflow: hidden; border-top: 5px solid var(--accent); background: var(--s4); color: var(--ink); }
+.core a:hover { background: var(--s5); }
+.strata { position: relative; background: var(--s0); padding-top: 14px; }
+.stratum { position: relative; background: var(--bg); padding: 26px var(--gutter) 34px; scroll-margin: 80px 0 130px; }
+.stratum[data-size='l'] { padding-block: 34px 44px; }
+.stratum[data-size='s'] { padding-block: 18px 24px; }
+.inner { max-width: 1240px; margin-inline: auto; }
+.credits { position: relative; z-index: 9; background: var(--s5); padding: 30px var(--gutter) calc(var(--dock) + 34px); font-size: 0.875rem; color: var(--muted); }
+.credits p { max-width: 70ch; } .credits p + p { margin-top: 10px; }
+.credits a { color: var(--ink); }
+
+@media (min-width: 900px) {
+  .hero { height: calc(100svh - 218px); min-height: 560px; }
+  .say { padding-top: 96px; }
+  .arc { position: absolute; inset: 40% 0 0; margin: 0; }
+  .controls { padding-block: 12px 8px; }
+  .core a { height: 40px; }
+  .stratum[data-size='l'] { padding-block: 60px 68px; }
+  .stratum { padding-block: 40px 46px; }
+}
+@media (max-height: 620px) { .hero { height: auto; min-height: 520px; } }

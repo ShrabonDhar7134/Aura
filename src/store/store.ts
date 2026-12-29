@@ -1,0 +1,122 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { readCache, writeCache } from '../data/cache';
+import { CHENNAI } from '../data/cities';
+import { demoWeather } from '../data/demos';
+import { ApiError, fetchCity } from '../data/openMeteo';
+import { applySim, NO_SIM } from '../data/sim';
+import type { City, CityWeather, LoadError, Sim } from '../data/types';
+import { METRIC, PROFILES, type ProfileId, type Sens, type Slot, type Units } from '../engine';
+
+export type Motion = 'system' | 'full' | 'calm';
+export type Quality = 'auto' | 'low' | 'medium' | 'high' | 'off';
+export type Panel = 'none' | 'command' | 'profiles' | 'more' | 'welcome';
+
+/** The downloadable preview has no network, so it opens on a demo day. */
+export const SHOWCASE_BUILD = import.meta.env.MODE === 'showcase';
+
+interface Saved {
+  profile: ProfileId;
+  city: City;
+  saved: City[];
+  sens: Sens;
+  layouts: Partial<Record<ProfileId, Slot[]>>;
+  units: Units;
+  motion: Motion;
+  quality: Quality;
+  trip: [number, number];
+  welcomed: boolean;
+  tilt: boolean;
+  lastDemo: string | null;
+}
+interface Session {
+  /** Weather as loaded. */
+  base: CityWeather | null;
+  /** Weather as shown: `base` with the What If offsets applied. */
+  weather: CityWeather | null;
+  status: 'loading' | 'ready' | 'error';
+  error: LoadError | null;
+  refreshing: boolean;
+  sim: Sim;
+  /** Whole hour being shown. The fractional clock lives in time.ts, outside React. */
+  hour: number;
+  /** The city's current hour, refreshed every half minute. */
+  now: number;
+  /** True while the shown time follows the clock. */
+  live: boolean;
+  playing: boolean;
+  paused: boolean;
+  panel: Panel;
+  touring: boolean;
+  sound: boolean;
+}
+interface Actions {
+  set: (s: Partial<Saved & Session>) => void;
+  loadCity: (c: City) => Promise<void>;
+  loadDemo: (id: string) => void;
+  leaveDemo: () => void;
+  setSim: (s: Sim) => void;
+  toggleSaved: (c: City) => void;
+  setLayout: (p: ProfileId, l: Slot[] | null) => void;
+  resetAll: () => void;
+}
+export type Store = Saved & Session & Actions;
+
+const DEFAULTS: Saved = {
+  profile: 'runner', city: CHENNAI, saved: [CHENNAI], sens: {}, layouts: {}, units: METRIC, motion: 'system', quality: 'auto', trip: [9, 18], welcomed: false, tilt: false, lastDemo: SHOWCASE_BUILD ? 'clear-dawn' : null,
+};
+
+let inflight: AbortController | null = null;
+
+export const useStore = create<Store>()(
+  persist(
+    (set, get) => {
+      const show = (base: CityWeather, extra: Partial<Session> = {}) => {
+        const { sim, base: old } = get();
+        set({ base, weather: applySim(base, sim), status: 'ready', error: null, ...extra });
+        // A new city or day always starts at its own present moment.
+        if (!old || old.city.id !== base.city.id || old.demoId !== base.demoId) set({ live: true, playing: false });
+      };
+      return {
+        ...DEFAULTS,
+        base: null, weather: null, status: 'loading', error: null, refreshing: false, sim: NO_SIM, hour: 0, now: 0, live: true, playing: false, paused: false, panel: 'none', touring: false, sound: false,
+        set,
+        loadCity: async (city) => {
+          inflight?.abort();
+          const ctl = (inflight = new AbortController());
+          const hit = readCache(city.id);
+          set({ city, lastDemo: null, sim: NO_SIM });
+          if (hit) show(hit.weather, { refreshing: !hit.fresh });
+          else set({ base: null, weather: null, status: 'loading', error: null, live: true });
+          if (hit?.fresh) return;
+          try {
+            const w = await fetchCity(city, ctl.signal);
+            if (ctl.signal.aborted) return;
+            writeCache(w);
+            show(w, { refreshing: false });
+          } catch (e) {
+            if (ctl.signal.aborted) return;
+            const error: LoadError = !navigator.onLine ? 'offline' : e instanceof ApiError ? 'api' : 'offline';
+            set(hit ? { refreshing: false, error } : { status: 'error', error, refreshing: false });
+          }
+        },
+        loadDemo: (id) => {
+          inflight?.abort();
+          set({ sim: NO_SIM, lastDemo: id, refreshing: false });
+          show(demoWeather(id));
+        },
+        leaveDemo: () => void get().loadCity(get().city),
+        setSim: (sim) => { const { base } = get(); set({ sim, weather: base && applySim(base, sim) }); },
+        toggleSaved: (c) => set({ saved: get().saved.some((x) => x.id === c.id) ? get().saved.filter((x) => x.id !== c.id) : [...get().saved, c].slice(-12) }),
+        setLayout: (p, l) => { const layouts = { ...get().layouts }; if (l) layouts[p] = l; else delete layouts[p]; set({ layouts }); },
+        resetAll: () => { set({ ...DEFAULTS, welcomed: true }); void (SHOWCASE_BUILD ? get().loadDemo('clear-dawn') : get().loadCity(DEFAULTS.city)); },
+      };
+    },
+    {
+      name: 'aura.settings', version: 1,
+      partialize: ({ profile, city, saved, sens, layouts, units, motion, quality, trip, welcomed, tilt, lastDemo }): Saved => ({ profile, city, saved, sens, layouts, units, motion, quality, trip, welcomed, tilt, lastDemo }),
+    },
+  ),
+);
+
+export const layoutFor = (s: Pick<Store, 'layouts'>, p: ProfileId): Slot[] => s.layouts[p] ?? PROFILES[p].layout;

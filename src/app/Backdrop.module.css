@@ -1,0 +1,4 @@
+.back { position: fixed; inset: 0; z-index: 0; overflow: hidden; contain: strict; }
+.sky { position: absolute; inset: 0; background: linear-gradient(var(--top), color-mix(in oklab, var(--top), var(--horizon) 25%) 34%, color-mix(in oklab, var(--top), var(--horizon)) 48%, var(--horizon) 70%); }
+.skyline { position: absolute; left: 0; bottom: 8%; width: 100%; height: 40%; }
+.veil { position: absolute; inset: 0 0 auto; height: 78%; background: linear-gradient(var(--veil) 62%, transparent); }

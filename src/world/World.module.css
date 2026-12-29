@@ -1,0 +1,2 @@
+.canvas { position: fixed !important; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
+.canvas[data-shown] { opacity: 1; }

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AURA: the sky, tuned to you</title>
+    <meta name="description" content="A weather homepage that answers one question: what does today mean for me? An independent student concept." />
+    <meta name="theme-color" content="#003742" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" id="favicon" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <style>
+      html { background: #003742; }
+      #boot { position: fixed; inset: 0; background: linear-gradient(#003742, #a2686c); }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot"></div></div>
+    <noscript>AURA needs JavaScript to read the forecast. For official weather, visit mausam.imd.gov.in.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

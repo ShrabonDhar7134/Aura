@@ -1,0 +1,7 @@
+.bar { position: absolute; z-index: 30; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) var(--gutter) 0; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.city { text-align: left; min-height: 48px; line-height: 1.25; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; }
+.city b { font-size: 1.125rem; }
+.status { font-size: 0.8125rem; color: var(--muted); }
+.tools { display: flex; gap: 2px; }
+.tool { width: 46px; height: 48px; display: grid; place-items: center; }

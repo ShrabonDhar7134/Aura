@@ -1,0 +1,17 @@
+.box { position: absolute; inset: 0; pointer-events: none; }
+.svg { position: absolute; inset: 0; overflow: visible; }
+.path { fill: none; stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 1.5; stroke-dasharray: 1 7; stroke-linecap: round; }
+.good { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.mark { stroke: var(--ink); stroke-width: 1.5; }
+.handle { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.grip { position: absolute; width: 76px; height: 76px; left: -38px; top: -38px; border-radius: 50%; pointer-events: auto; touch-action: none; cursor: grab; display: grid; place-items: center; user-select: none; -webkit-user-select: none; }
+.grip::before { content: ''; width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid var(--ink); transition: transform 420ms cubic-bezier(0.3, 1.7, 0.4, 1); }
+/* The disc is drawn by the 3D sky; this one shows only until that arrives, or without WebGL. */
+.grip::after { content: ''; position: absolute; width: 33px; height: 33px; border-radius: 50%; background: var(--sun); opacity: calc(1 - var(--night)); }
+:global(html[data-world]) .grip::after { opacity: 0; }
+.grip:hover::before { transform: scale(1.12); }
+.grip[data-held] { cursor: grabbing; }
+.grip[data-held]::before { transform: scale(1.4); }
+.grip:focus-visible { border-radius: 50%; }
+.bubble { position: absolute; bottom: 66px; white-space: nowrap; font-weight: 600; font-size: 0.9375rem; line-height: 1.2; background: var(--ink); color: var(--surface); padding: 6px 12px; border-radius: 99px; text-align: center; }
+.bubble small { display: block; font-size: 0.8125rem; font-weight: 500; }
