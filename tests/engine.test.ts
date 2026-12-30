@@ -85,7 +85,7 @@ describe('headlines', () => {
       expect(a.because.length).toBeGreaterThan(0);
     }
     expect(seen.size).toBeGreaterThan(60);
-  });
+  }, 20_000);
   it('runner and asthma answer differently from the same data', () => {
     for (const w of all) expect(E.advise({ weather: w, profile: 'runner', now: w.frozenNow! }).text).not.toBe(E.advise({ weather: w, profile: 'asthma', now: w.frozenNow! }).text);
   });

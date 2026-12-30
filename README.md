@@ -2,9 +2,9 @@
 
 Weather apps show measurements and leave you to work out what to do. AURA answers one question, **"what does today mean for me?"**, in one sentence inside a living 3D sky, and rebuilds its homepage around who is asking.
 
-![Four phone screens: dawn for a runner, night for someone with asthma, the globe, and heavy haze](docs/images/phone.png)
+![Four phone screens: the answer over a living city, a garden scene, fireworks in Explore, and the playable layers](docs/images/phone.png)
 
-![The Now screen on a laptop at dawn](docs/images/desktop.png)
+![The Now screen on a laptop in the late afternoon](docs/images/desktop.png)
 
 A student concept for a university User Interface Design capstone, based on PS Vault problem 5.016, a personalised homepage for the Mausam app. It is independent: not affiliated with or endorsed by the India Meteorological Department or any government body.
 
@@ -36,13 +36,15 @@ Open the address it prints. With no internet, press **Explore a demo day**, or p
 1. **Drag the sun.** Light, city, numbers, type and advice all follow.
 2. **Tap the round button at the top right** and change Runner to Asthma. The page reorders itself.
 3. **Press Play my day.** Twenty-four hours in twenty seconds.
-4. **Press Ctrl/Cmd+K** and type "tour" for the three-minute guided version.
+4. **Tap a tower.** Then open Explore, light some fireworks and press Film my day.
+5. **Press Ctrl/Cmd+K** and type "tour" for the three-minute guided version.
 
 ## What is in it
 
 | Screen | Purpose |
 |---|---|
-| Now | The answer, its reasons, and layers in your order |
+| Now | The answer, its reasons, a live picture of your day, playable layers in your order, and twelve everyday questions |
+| Explore | Walk around the city, play with its weather, find 24 hidden things, save a photo or a 12-second film |
 | Timeline | The day as one ribbon, plus Light Chaser |
 | Breathe | Fly through the air and compare hours |
 | Move | Find a time for an activity, plus the What If Lab |
@@ -61,7 +63,8 @@ src/design/      Sky palette and global styles
 src/world/       The 3D scene. Decorative: everything it shows is also in HTML
 src/store/       Shared state and the clock
 src/components/  Dock, headline, sun arc, command menu, homepage modules
-src/features/    Tour, duel, lab, postcard, journal, calendar, sound
+src/toys/        Playable posters and the live field scenes, drawn on canvas
+src/features/    Tour, everyday questions, film, duel, lab, postcard, journal, calendar, sound
 src/screens/     One file per route
 tests/ e2e/      Unit tests and browser tests
 ```
@@ -69,12 +72,15 @@ tests/ e2e/      Unit tests and browser tests
 ## Documents
 
 - [DESIGN.md](docs/DESIGN.md): problem, personas, flows, tokens and Nielsen's heuristics
+- [PLAN_V2.md](docs/PLAN_V2.md): why version 2 exists, its references and what was turned down
 - [DECISIONS.md](docs/DECISIONS.md): what was chosen, what was rejected and why
 - [TESTING.md](docs/TESTING.md): results, limits and a usability test script to run
 - [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): a three-minute presentation
 - [PROGRESS.md](PROGRESS.md): what is done, what is next and known problems
 
 ## Data and privacy
+
+People, cars and trams in the city are imagined from the clock and the weather. They are not measurements. Photos and films are made on your device and sent nowhere.
 
 Forecast, air quality and city search come from [Open-Meteo](https://open-meteo.com/), licensed CC BY 4.0. Air values are modelled estimates from [CAMS](https://atmosphere.copernicus.eu/), not local station readings, and are shown as **US AQI**, which is not India's national AQI. Pollen for Indian cities is sample data, tagged as such, and never affects advice.
 

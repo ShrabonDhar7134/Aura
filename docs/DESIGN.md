@@ -18,6 +18,9 @@ The obvious response is a page of cards that can be rearranged. It does not solv
 | Asthma | How is the air today? | Air, pollen, wind |
 | Parent | When is outdoor play comfortable? | UV, what to carry, heat |
 | Commuter | What will my trip feel like? | The trip, rain, visibility |
+| Rider | How is the road on two wheels? | Rain, wind, heat |
+| Site worker | When is outdoor work hardest? | Heat, UV, wind |
+| Gardener | When should I tend the garden? | Rain, UV, heat |
 | Photographer | When is the light good? | Light, visibility, wind |
 
 Questions for real interviews: do people think in activities or in conditions? Do they trust a sentence without numbers? Would someone with asthma use this alongside their care plan, or distrust it?
@@ -25,7 +28,8 @@ Questions for real interviews: do people think in activities or in conditions? D
 ## Structure
 
 ```
-Now ─ answer → reasons → controls → layers in your order
+Now ─ answer → reasons → controls → live picture → layers in your order → Can I...?
+├── Explore ─ free camera, play weather, film, photo, field guide
 ├── Timeline ─ ribbon, hourly table, Light Chaser
 ├── Breathe ─ this hour against the cleanest hour
 ├── Move ─ sentence builder, best times, What If Lab
@@ -35,7 +39,7 @@ Now ─ answer → reasons → controls → layers in your order
     └── My Aura ─ layout, sensitivities, postcard, journal, settings
 ```
 
-Five dock items on a phone and seven on a laptop. Extras sit inside the screen they belong to instead of adding destinations, and all of them can be found in the command menu.
+Explore opens from Now, More and search, so the dock did not grow. Five dock items on a phone and seven on a laptop. Extras sit inside the screen they belong to instead of adding destinations, and all of them can be found in the command menu.
 
 ## Main flows
 
@@ -74,13 +78,17 @@ It judges two things separately: whether an hour is **good**, and whether it is 
 
 **The core sample.** The homepage is a slice through the ground below the city. Each layer is one concern, and the most important lies on top. When the profile changes, the ground is relaid. The Sky Postcard and My Aura editor reuse the same picture, so the idea is learned once.
 
+**Posters, not cards.** Each layer is one flat colour and one object you can play with, driven by the number beside it: the lolly melts faster in heat, the jar holds more specks in worse air, the washing blows harder in wind. Every object is decoration for assistive technology. The number and sentence beside it carry the meaning.
+
+**The city answers.** Tapping something makes it react and gives one fact. Nothing essential is hidden there, and the field guide lists every find with a button that takes you to it.
+
 ## Nielsen's ten heuristics
 
 | Heuristic | Where to see it |
 |---|---|
 | 1. Visibility of system status | "Updated 4 min ago", "Offline copy, updated 2 h ago" and the demo label sit under the city name on every screen. The dragged sun carries its hour |
-| 2. Match with the real world | The sun is the time control. Move reads "I want to run for 40 min, steadily". Hours are "noon", not 12:00 |
-| 3. User control and freedom | "Now" returns from any moved time. What If has Reset and clears when you leave. The tour gives back your settings |
+| 2. Match with the real world | The sun is the time control. "Will the laundry dry?" is asked in those words. Move reads "I want to run for 40 min, steadily". Hours are "noon", not 12:00 |
+| 3. User control and freedom | "Now" returns from any moved time. Play weather ends when you leave Explore. What If has Reset and clears when you leave. The tour gives back your settings |
 | 4. Consistency and standards | One selected time is shared by Now, Timeline, Breathe and Move. Standard dialogs, sliders, selects, links and Back |
 | 5. Error prevention | Past hours are never suggested. Location is asked for only after a tap. The last homepage layer cannot be removed |
 | 6. Recognition over recall | Dock icons always have words. Demo days, cities and features are listed in the command menu before you type |

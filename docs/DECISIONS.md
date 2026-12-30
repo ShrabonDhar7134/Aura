@@ -53,6 +53,22 @@ Each entry gives the choice, what was rejected, and the price paid.
 
 **What If Lab only changes inputs.** It feeds altered weather through the same engine, so the advice is computed, not scripted. It resets when you leave Move.
 
+## Version 2
+
+The reasons and sources are in [PLAN_V2.md](PLAN_V2.md).
+
+**Posters replaced the quiet bands.** Rejected: adding effects to the old layout, which would have left the repetition that made it look templated. Price: the page is louder and longer, so the answer must stay alone at the top.
+
+**"Live images" are drawn scenes, not photos.** Rejected: stock video and webcams. A drawing can follow the selected hour, light, rain and wind, works offline and weighs little. Price: it is illustration, not reality.
+
+**Touch gives facts, play weather gives none.** Notes always quote the forecast, even while the city shows pretend rain, and say so. Price: a sentence longer than it could be.
+
+**The film is recorded on the device.** Rejected: a server that renders it. Price: older browsers cannot record, and slow devices give a choppier clip. They get the photo instead.
+
+**Fireworks are small sparks started by a person.** They never flash the screen and are never automatic, except at the end of a film or in the tour.
+
+**Taste skill: read, not installed.** Its advice was useful, but it adds a hook that runs commands, which this project does not need.
+
 ## Left out on purpose
 
 - Push notifications: need a server and permission people rarely want to give.
@@ -60,6 +76,6 @@ Each entry gives the choice, what was rejected, and the price paid.
 - Lightning flashes: a seizure risk with little value.
 - Points and streaks: they reward opening the app, not going outside.
 
-## Two hidden things
+## Hidden things
 
-Double-tap a night sky. Then try a sun shower in the What If Lab with the sun low.
+The field guide in Explore lists 24. One needs you awake at 3 AM. Also try a sun shower in the What If Lab with the sun low.

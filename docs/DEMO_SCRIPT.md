@@ -10,10 +10,11 @@
 | 0:16 | Play my day | "A whole day in twenty seconds. The light is calculated from the real position of the sun over Chennai." |
 | 0:38 | Drag the sun to noon | "The sun is the time control. The letters get heavier as it gets hotter, and the advice changes." |
 | 0:52 | Change to Asthma | "Same sky, same data, different person. Air rises to the top. That is personalising the answer, not only the layout." |
-| 1:10 | Timeline | "The whole day as one ribbon. Thick means the hour suits you." |
-| 1:28 | Breathe, Heavy haze | "Air quality is hard to imagine, so I made it something you fly through." |
-| 1:44 | Move, What If, Cloudburst | "This is a labelled simulation. The advice is worked out live by the same rules." |
-| 2:08 | Globe, then City Duel | "The city stands on the Earth. Here two cities compete for the same run." |
+| 1:06 | Explore: tap a tower, then Fireworks | "Everything here answers, with one fact from the forecast. The people and cars are imagined." |
+| 1:22 | Timeline | "The whole day as one ribbon. Thick means the hour suits you." |
+| 1:36 | Breathe, Heavy haze | "Air quality is hard to imagine, so I made it something you fly through." |
+| 1:50 | Move, What If, Cloudburst | "This is a labelled simulation. The advice is worked out live by the same rules." |
+| 2:10 | Globe, then City Duel | "The city stands on the Earth. Here two cities compete for the same run." |
 | 2:36 | My Aura | "The homepage in miniature. You edit the thing itself." |
 | 2:50 | Now | "It works by keyboard, without motion, without 3D and offline. Questions?" |
 
@@ -25,7 +26,9 @@
 
 **How did you choose the weights?** "They are design assumptions, in one file. The bands come from published guidance. Interviews would come next."
 
-**Isn't the 3D just decoration?** "Turn it off in My Aura. The answer, reasons and layers all still work. The 3D makes time and air easier to feel."
+**Isn't the 3D just decoration?** "Partly, and on purpose. Turn it off in My Aura. The answer, reasons and layers all still work. The 3D makes time and air easier to feel."
+
+**Why toys in a weather app?** "My guess is that people check weather when they are bored or waiting. That is an assumption I would test. The answer never depends on the toys."
 
 **What would you do next?** "Test with five people, then fix whatever stops them answering the first question in five seconds."
 

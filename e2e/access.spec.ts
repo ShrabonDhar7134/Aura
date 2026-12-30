@@ -48,3 +48,18 @@ test('calm mode moves nothing by itself and removes the pause button', async ({ 
   const a = await page.screenshot(); await page.waitForTimeout(900);
   expect((await page.screenshot()).equals(a)).toBe(true);
 });
+
+test('coloured layers stay readable day and night, for every kind of person', async ({ page }) => {
+  test.setTimeout(80_000);
+  for (const profile of ['runner', 'parent', 'gardener', 'photographer']) {
+    await page.addInitScript((p) => localStorage.setItem('aura.settings', JSON.stringify({ state: { welcomed: true, lastDemo: 'clear-dawn', quality: 'off', motion: 'calm', profile: p }, version: 1 })), profile);
+    await page.goto('/');
+    const sun = page.getByRole('slider', { name: /Time of day/ }).first();
+    for (const h of [13, 22]) {
+      await sun.focus(); await sun.press('Home'); for (let i = 0; i < h; i++) await sun.press('ArrowRight');
+      await page.waitForTimeout(350);
+      const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(violations.flatMap((v) => v.nodes.map((n) => `${profile} ${h}: ${n.target.join(' ')} ${n.any[0]?.message}`))).toEqual([]);
+    }
+  }
+});
