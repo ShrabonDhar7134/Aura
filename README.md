@@ -108,7 +108,9 @@ AURA gives general information, not medical or safety advice.
 
 ## Deploying
 
-`dist/` is a static site. `vercel.json` and `public/_redirects` make deep links work on Vercel and Netlify. The simplest way is to run `npm run build` and drop the `dist` folder on [Netlify Drop](https://app.netlify.com/drop). The code can stay private. Nothing has been deployed yet.
+The site publishes itself to GitHub Pages: every push to `aura-build` runs `.github/workflows/pages.yml`, which tests, builds and uploads it. The address is <https://shrabondhar7134.github.io/Aura/>. Pages has no rewrite rules, so the workflow also saves the app as `404.html`, which makes deep links open.
+
+To host it elsewhere, run `npm run build` and upload `dist/`. `vercel.json` and `public/_redirects` handle deep links on Vercel and Netlify. For a sub-folder, set `BASE_PATH`, for example `BASE_PATH=/Aura/ npm run build`.
 
 ## Credits
 
