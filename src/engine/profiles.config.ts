@@ -102,7 +102,7 @@ export const PROFILES: Record<ProfileId, Profile> = {
   photographer: {
     id: 'photographer', name: 'Photographer', question: 'When is the light good?', verb: 'shoot', noun: 'photography', skip: 'shoot',
     weights: { heat: 0.1, air: 0.08, uv: 0, rain: 0.5, wind: 0.15, light: 0.8, sight: 0.3 },
-    range: [4, 22], duration: 60, airCaps: [[300, 20]],
+    range: [4, 22], duration: 60, airCaps: [[200, 34], [300, 20]],
     layout: slots('light:l sight:m wind:s rain:s heat:s'),
   },
 };

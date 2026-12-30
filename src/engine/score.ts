@@ -93,11 +93,9 @@ export function scoreHour(w: CityWeather, x: Hour, rules: ScoreRules): Scored {
   const limit = (hit: boolean, by: FactorId, max: number, reason: string) => {
     if (hit && (!cap || max < cap.max)) cap = { by, max, reason };
   };
-  if (!rules.beauty) {
-    limit((x.feels ?? 0) >= HEAT.danger, 'heat', 34, 'Heat this strong limits the score whatever else is good.');
-    limit((x.feels ?? 0) >= HEAT.severe, 'heat', 8, 'Extreme heat limits the score whatever else is good.');
-    limit((x.feels ?? 20) <= -15, 'heat', 20, 'Extreme cold limits the score.');
-  }
+  limit((x.feels ?? 0) >= HEAT.danger, 'heat', 34, 'Heat this strong limits the score whatever else is good.');
+  limit((x.feels ?? 0) >= HEAT.severe, 'heat', 8, 'Extreme heat limits the score whatever else is good.');
+  limit((x.feels ?? 20) <= -15, 'heat', 20, 'Extreme cold limits the score.');
   limit((x.code ?? 0) >= 95, 'rain', 8, 'Thunderstorms limit the score.');
   limit((x.rain ?? 0) >= RAIN.heavy, 'rain', 30, 'Heavy rain limits the score.');
   limit((x.gust ?? 0) >= WIND.gale, 'wind', 22, 'Gale-force gusts limit the score.');

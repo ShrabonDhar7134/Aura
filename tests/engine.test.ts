@@ -159,3 +159,12 @@ describe('What If Lab', () => {
     expect(E.scoreAll(hot, E.rulesFor('runner'))[9]!.score!).toBeLessThan(E.scoreAll(calm, E.rulesFor('runner'))[9]!.score!);
   });
 });
+
+it('nobody is sent out in very unhealthy air or dangerous heat for the sake of good light', () => {
+  const w = demoWeather('clear-dawn');
+  for (const bad of [{ aqi: 236, pm25: 110 }, { feels: 41 }]) {
+    const x = { ...w.hours[17]!, ...bad };
+    expect(E.advise({ weather: { ...w, hours: w.hours.map((y) => ({ ...y, ...bad })) }, profile: 'photographer', now: 9 }).text).toMatch(/^Skip the shoot today/);
+    expect(E.scoreHour(w, x, E.rulesFor('photographer')).score!).toBeLessThan(E.HARD);
+  }
+});

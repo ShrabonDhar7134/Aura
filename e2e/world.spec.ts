@@ -17,7 +17,7 @@ test('losing WebGL falls back to the flat sky and the answer stays', async ({ pa
 /** Reads real pixels under the headline: darkest and lightest five percent against the text colour. */
 for (const demo of ['clear-dawn', 'heatwave', 'monsoon', 'heavy-haze']) {
   test(`headline contrast on rendered pixels, every third hour: ${demo}`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000); // Two software-drawn 3D scenes on a small CI machine.
     const worst: string[] = [];
     await page.addInitScript((d) => localStorage.setItem('aura.settings', JSON.stringify({ state: { welcomed: true, lastDemo: d, quality: 'low', motion: 'calm' }, version: 1 })), demo);
     await page.goto('/');

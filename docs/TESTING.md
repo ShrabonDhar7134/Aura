@@ -6,7 +6,7 @@ Measured on 30 December 2026, in a cloud Linux container with Chromium and softw
 
 | Check | Result |
 |---|---|
-| Unit tests: engine, data, second source, places, plans, palette, questions, toy city, field guide | 63 of 63 pass |
+| Unit tests: engine, data, second source, places, plans, palette, questions, toy city, field guide | 64 of 64 pass |
 | Browser tests on the production build | 72 of 72 pass |
 | `npm audit` | 0 known vulnerabilities |
 

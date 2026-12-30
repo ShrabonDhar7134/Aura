@@ -37,7 +37,8 @@ export default function Film({ who, onFail, ref }: { who: ProfileId; onFail: () 
       const on = !document.hidden && near && (now < until || (seen && !quiet.current && (slow < 2 || now < tired)));
       if (on && slow === 2) { raf = -1; rest = window.setTimeout(() => { raf = over ? 0 : requestAnimationFrame(loop); }, Math.min(500, 60 + (performance.now() - from) * 2)); } else raf = on ? requestAnimationFrame(loop) : 0;
     };
-    const go = (ms = 0) => { until = Math.max(until, performance.now() + ms); if (up && near && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
+    /** Only a sliver showing gets one fresh frame, not a running film. */
+    const go = (ms = 0) => { if (seen) until = Math.max(until, performance.now() + ms); if (up && near && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
     run.current = go;
     film.ready.then(() => { if (over) return; up = true; size(); for (let i = 0; i < 12; i++) film.step(0.05, env.a); film.frame(0.016, env.a); c.dataset.shown = ''; go(900); }).catch(() => { if (!over) fail.current(); });
     const io = new IntersectionObserver(([e]) => { near = !!e?.isIntersecting; seen = near && e!.intersectionRatio >= 0.25; if (near) go(300); }, { threshold: [0, 0.25] }); io.observe(c);

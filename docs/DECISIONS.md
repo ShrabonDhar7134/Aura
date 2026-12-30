@@ -89,6 +89,8 @@ The reasons and sources are in [PLAN_V2.md](PLAN_V2.md).
 
 **The people are made in code.** `scripts/cast/people.py` models them, so they belong to this project. Their movements are KayKit clips (CC0).
 
+**Safety limits apply to photographers too.** Checking real Kolkata air showed AURA sending a photographer on a 65-minute walk at US AQI 236, because light counted for more. Very unhealthy air, dangerous heat and storms now stop every outing except a commute, which gets a warning.
+
 **The preview replays a recording.** It cannot reach the internet, so it plays back one real session from 30 December 2026 and says so. It carries maps for Chennai and Kolkata only.
 
 **A header that is 99% opaque.** A solid bar over a 3D canvas made Chromium drop the same height from the bottom of the canvas.

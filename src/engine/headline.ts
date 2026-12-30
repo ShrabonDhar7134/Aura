@@ -70,7 +70,7 @@ export function advise(input: AdviceInput): Advice & { scored: Scored[] } {
 
   if (!here || here.score === null || !best) return say('No forecast here. The sky is still real.', null, []);
 
-  if (profile === 'photographer') return photographer(input, say, at, here);
+  if (profile === 'photographer') return photographer(input, say, at, here, scored[Math.floor(best.start)] ?? here);
   if (profile === 'commuter') return commuter(input, say, at, here, scored);
   if (profile === 'asthma') return asthma(input, say, at, here, best);
 
@@ -176,7 +176,10 @@ function commuter({ weather: w, now, trip = [9, 18] }: AdviceInput, say: Say, at
   return say2(wet(out) || wet(back) ? 'Light rain. Leave as usual.' : 'Dry both ways. Leave as usual.', scored[out]?.verdict ?? null, ['rain']);
 }
 
-function photographer({ weather: w, now }: AdviceInput, say: Say, at: number | null, here: Scored) {
+function photographer({ weather: w, now }: AdviceInput, say: Say, at: number | null, here: Scored, best: Scored) {
+  // Good light is never worth very unhealthy air, dangerous heat or a storm.
+  const judged = at === null ? best : here, f = judged.cap && (judged.score ?? 100) < HARD ? culprit(judged) : null;
+  if (f) return say(at === null ? `Skip the shoot today. ${RULES[f.id]}` : `${too(f)} at ${clockHour(at)}. Rest instead.`, 'avoid', [f.id]);
   const spells = lightSpells(w);
   const t = at ?? now;
   const x = w.hours[here.h]!;
