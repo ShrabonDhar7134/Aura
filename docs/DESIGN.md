@@ -29,17 +29,18 @@ Questions for real interviews: do people think in activities or in conditions? D
 
 ```
 Now ─ answer → reasons → controls → live picture → layers in your order → Can I...?
+├── Go ─ real place, the way there, timed plan, what to take, sights, nearby
 ├── Explore ─ free camera, play weather, film, photo, field guide
 ├── Timeline ─ ribbon, hourly table, Light Chaser
 ├── Breathe ─ this hour against the cleanest hour
-├── Move ─ sentence builder, best times, What If Lab
 └── More
-    ├── Globe ─ search, saved cities, City Duel
+    ├── Move ─ sentence builder, best times, What If Lab
+    ├── Globe ─ satellite Earth, live weather for 30 places, search, saved cities, City Duel
     ├── Alerts ─ now, later today, tomorrow
     └── My Aura ─ layout, sensitivities, postcard, journal, settings
 ```
 
-Explore opens from Now, More and search, so the dock did not grow. Five dock items on a phone and seven on a laptop. Extras sit inside the screen they belong to instead of adding destinations, and all of them can be found in the command menu.
+Explore opens from Now, More and search, so the dock did not grow. Five dock items on a phone and eight on a laptop. Extras sit inside the screen they belong to instead of adding destinations, and all of them can be found in the command menu.
 
 ## Main flows
 

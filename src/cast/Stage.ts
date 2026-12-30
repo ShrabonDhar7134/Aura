@@ -260,7 +260,7 @@ export class Stage {
   }
 
   /* Running it */
-  resize(w: number, h: number): void { this.gl.setPixelRatio(Math.min(devicePixelRatio, this.low ? 1 : 1.75)); this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  resize(w: number, h: number, scale = 1): void { this.gl.setPixelRatio(Math.min(devicePixelRatio, this.low ? 1 : 1.75) * scale); this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   act(): void { this.boost = 1; this.wave = 0; this.set?.act(); }
   /** True when the tap landed on a person. */
   poke(x: number, y: number): boolean {

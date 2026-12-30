@@ -10,5 +10,7 @@
 @media (min-width: 900px) {
   .globe { gap: 28px; justify-content: flex-start; padding: 104px var(--gutter) calc(var(--dock) + 10px); }
   .say { padding: 0; max-width: 520px; }
-  .panel { width: 400px; border-radius: 28px; padding: 24px 26px; max-height: calc(100svh - 370px); min-height: 300px; overflow-y: auto; }
+  /* Narrow enough to stay off the bright clouds. */
+  .hint { width: fit-content; max-width: min(34ch, 27vw + 30px); }
+  .panel { width: 400px; border-radius: 28px; padding: 24px 26px; max-height: calc(100svh - 450px); min-height: 300px; overflow-y: auto; }
 }

@@ -13,5 +13,5 @@ export async function startTape(): Promise<void> {
   Object.assign(tape, book, { day: new Date(book.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }) });
   const skew = book.at - Date.now(), clock = Date.now.bind(Date);
   Date.now = () => clock() + skew;
-  window.fetch = (input, init) => { const u = input instanceof Request ? input.url : String(input); return /^https?:/.test(u) && !u.startsWith(location.origin) && !tape.files[u] ? Promise.reject(new TypeError('Not on the recording')) : real(typeof input === 'string' || input instanceof URL ? taped(u) : input, init); };
+  window.fetch = (input, init) => { const u = input instanceof Request ? input.url : String(input); return /^https?:/.test(u) && !u.startsWith(new URL('.', document.baseURI).href) && !tape.files[u] ? Promise.reject(new TypeError('Not on the recording')) : real(typeof input === 'string' || input instanceof URL ? taped(u) : input, init); };
 }

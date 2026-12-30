@@ -17,7 +17,7 @@ for (let i = 0; i < 5; i++) {
     new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__v.cls += e.value; })).observe({ type: 'layout-shift', buffered: true });
     const seen = () => { if (document.querySelector('#title > .sr')?.textContent) window.__v.answer = performance.now(); else requestAnimationFrame(seen); };
     requestAnimationFrame(seen);
-    new MutationObserver(() => { if (!window.__v.world && document.querySelector('[data-shown]')) window.__v.world = performance.now(); }).observe(document, { subtree: true, childList: true, attributes: true });
+    new MutationObserver(() => { if (!window.__v.world && document.querySelector('[data-tier][data-shown]')) window.__v.world = performance.now(); }).observe(document, { subtree: true, childList: true, attributes: true });
   });
   await p.goto('http://localhost:4173/');
   await p.waitForTimeout(16000);

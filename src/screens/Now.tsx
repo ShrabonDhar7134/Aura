@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { agreement } from '../data/forecast';
 import { Headline } from '../components/Headline';
@@ -9,13 +9,14 @@ import { SunArc } from '../components/SunArc';
 import { DEMOS } from '../data/demos';
 import { dayLight, PROFILES, reasonFor, type FactorId } from '../engine';
 import { Ask } from '../features/Ask';
-import { WhereTo } from '../features/WhereTo';
 import { FieldScene } from '../features/FieldScene';
 import { useAdvice, useCalm } from '../store/hooks';
 import { layoutFor, useStore } from '../store/store';
 import { goLive, jumpTo, pausePlay, play, playFromStart } from '../store/time';
 import { stage, wake } from '../world/stage';
 import css from './Now.module.css';
+
+const WhereTo = lazy(() => import('../features/WhereTo').then((x) => ({ default: x.WhereTo })));
 
 export default function Now({ onHero }: { onHero: (visible: boolean) => void }) {
   const store = useStore();
@@ -56,7 +57,7 @@ export default function Now({ onHero }: { onHero: (visible: boolean) => void }) 
         {weather && (
           <>
             <FieldScene />
-            <WhereTo />
+            <Suspense fallback={<div style={{ minHeight: 320 }} />}><WhereTo /></Suspense>
             <ol className={css.strata} aria-label="Your weather, most important first">
               <AnimatePresence mode="popLayout" initial={false}>
                 {slots.map((s, i) => (

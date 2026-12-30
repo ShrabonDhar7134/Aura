@@ -2,9 +2,9 @@
 
 Weather apps show measurements and leave you to work out what to do. AURA answers one question, **"what does today mean for me?"**, in one sentence inside a living 3D sky, and rebuilds its homepage around who is asking.
 
-![Four phone screens: the answer over a living city, a garden scene, fireworks in Explore, and the playable layers](docs/images/phone.png)
+![Four phone screens: the answer, a runner following a real route in Chennai, the 3D runner, and a timed plan](docs/images/phone.png)
 
-![The Now screen on a laptop in the late afternoon](docs/images/desktop.png)
+![Go on a laptop: a real map of Chennai with a route to People's Park](docs/images/desktop.png)
 
 A student concept for a university User Interface Design capstone, based on PS Vault problem 5.016, a personalised homepage for the Mausam app. It is independent: not affiliated with or endorsed by the India Meteorological Department or any government body.
 

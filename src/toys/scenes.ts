@@ -186,13 +186,13 @@ const photographer: Draw = (s) => {
   weather(s);
 };
 
-export const SCENES: Record<ProfileId, { draw: Draw; act: string; title: string; pace: number }> = {
-  runner: { draw: runner, act: 'Sprint', title: 'On the shore path', pace: 1 },
-  asthma: { draw: asthma, act: 'Clear some room', title: 'Under the big tree', pace: 0.4 },
-  parent: { draw: parent, act: 'Push higher', title: 'At the swings', pace: 0.4 },
-  commuter: { draw: commuter, act: 'Next stop', title: 'Window seat', pace: 1 },
-  rider: { draw: rider, act: 'Wheelie', title: 'Out on the road', pace: 1.3 },
-  worker: { draw: worker, act: 'Drop a block', title: 'On site', pace: 0.4 },
-  gardener: { draw: gardener, act: 'Water them', title: 'In the garden', pace: 0.4 },
-  photographer: { draw: photographer, act: 'Take the shot', title: 'Waiting for light', pace: 0.4 },
+export const SCENES: Record<ProfileId, { draw: Draw; pace: number }> = {
+  runner: { draw: runner, pace: 1 },
+  asthma: { draw: asthma, pace: 0.4 },
+  parent: { draw: parent, pace: 0.4 },
+  commuter: { draw: commuter, pace: 1 },
+  rider: { draw: rider, pace: 1.3 },
+  worker: { draw: worker, pace: 0.4 },
+  gardener: { draw: gardener, pace: 0.4 },
+  photographer: { draw: photographer, pace: 0.4 },
 };

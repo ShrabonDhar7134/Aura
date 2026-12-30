@@ -3,12 +3,12 @@ import { expect, open, test } from './helpers';
 test('the 3D world loads after the answer and draws the city', async ({ page }) => {
   await open(page, '/', { quality: 'low' });
   await expect(page.locator('html')).toHaveAttribute('data-world', '', { timeout: 15_000 });
-  await expect(page.locator('[data-shown]')).toBeVisible();
+  await expect(page.locator('[data-tier][data-shown]')).toBeVisible();
 });
 
 test('losing WebGL falls back to the flat sky and the answer stays', async ({ page }) => {
   await open(page, '/', { quality: 'low' });
-  await page.locator('[data-shown] canvas').waitFor();
+  await page.locator('[data-tier][data-shown] canvas').waitFor();
   await page.evaluate(() => (document.querySelector('canvas')!.getContext('webgl2') as WebGL2RenderingContext).getExtension('WEBGL_lose_context')!.loseContext());
   await expect(page.locator('html')).not.toHaveAttribute('data-world', '');
   await expect(page.locator('#title')).toBeVisible();
@@ -21,7 +21,7 @@ for (const demo of ['clear-dawn', 'heatwave', 'monsoon', 'heavy-haze']) {
     const worst: string[] = [];
     await page.addInitScript((d) => localStorage.setItem('aura.settings', JSON.stringify({ state: { welcomed: true, lastDemo: d, quality: 'low', motion: 'calm' }, version: 1 })), demo);
     await page.goto('/');
-    await page.locator('[data-shown]').waitFor();
+    await page.locator('[data-tier][data-shown]').waitFor();
     await page.waitForTimeout(1300);
     const sun = page.getByRole('slider', { name: /Time of day/ }).first();
     await sun.focus(); await sun.press('Home');

@@ -26,8 +26,9 @@ Last updated 30 December 2026.
 
 ## Known problems
 
-- The 3D code is large. The city appears about 5.4 s in on a slow connection, after the answer.
+- The 3D code is large. The city appears about 6.5 s in on a slow connection, after the answer.
 - Timeline, Move and Alerts kept their version 1 look.
+- The answer takes 1.82 s in the slow-phone test, against a target of 1.8 s.
 - The toy city on Now is generic. Go shows the real one.
 - Crowding is an estimate. No free live source was found.
 - Small towns may have few places on the map. Go says so and offers a search.

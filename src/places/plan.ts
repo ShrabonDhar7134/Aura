@@ -48,7 +48,7 @@ export function makePlan(w: CityWeather, profile: ProfileId, x: Pick, win: Windo
   const put = (s: string) => s.replaceAll('{place}', called(x.name));
   const gap = mins / 60 / steps.length;
   const beats: Beat[] = [
-    { at: leave, title: 'Set off', text: `${travelMin} min ${BY_WORD[t.by]}. ${carry[0] ? `Take ${carry[0].what.charAt(0).toLowerCase()}${carry[0].what.slice(1)}.` : ''}`.trim(), tone: 'go' },
+    { at: leave, title: 'Set off', text: `${travelMin} min ${BY_WORD[t.by]}. ${carry[0] ? `With you: ${carry[0].what.charAt(0).toLowerCase()}${carry[0].what.slice(1)}.` : ''}`.trim(), tone: 'go' },
     ...steps.map((s, i): Beat => ({ at: arrive + i * gap, title: i === 0 ? 'Arrive' : clockMinute(arrive + i * gap), text: put(s), tone: 'there' })),
     ...after.map((a, i): Beat => ({ at: done + i * 0.12, title: i === 0 ? 'Afterwards' : 'Then', text: `${a.text}${a.shops[0] ? ` (${a.shops[0].name}, ${a.shops[0].m < 95 ? 'right there' : walkable(a.shops[0].m)})` : ''}.`, tone: 'after' })),
   ];

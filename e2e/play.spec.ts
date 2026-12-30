@@ -57,7 +57,7 @@ test('without 3D, photo and film say why they cannot run', async ({ page }) => {
 test('with 3D: tapping the city answers, and photo and film save files', async ({ page }) => {
   test.setTimeout(100_000);
   await open(page, '/explore', { quality: 'low' });
-  await page.locator('[data-shown]').waitFor();
+  await page.locator('[data-tier][data-shown]').waitFor();
   await page.waitForTimeout(2500);
   const note = page.getByText(/in your field guide/);
   for (const [x, y] of [[0.5, 0.45], [0.62, 0.5], [0.4, 0.5], [0.5, 0.55]] as const) { if (await note.count()) break; const v = page.viewportSize()!; await page.mouse.click(v.width * x, v.height * y); await page.waitForTimeout(500); }

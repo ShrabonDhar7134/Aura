@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import type { CityWeather, Hour, Maybe } from '../../data/types';
 import { SAMPLE_POLLEN } from '../../data/pollen';
 import {
@@ -6,9 +6,12 @@ import {
   type ModuleId, type Size, type Units,
 } from '../../engine';
 import { useStore } from '../../store/store';
-import { Brolly, Jar, Lolly, SunFace, Washing, Window } from '../../toys/Toys';
 import css from './Modules.module.css';
 import { PackArt } from './PackArt';
+
+const toys = () => import('../../toys/Toys');
+const Brolly = lazy(() => toys().then((x) => ({ default: x.Brolly }))), Jar = lazy(() => toys().then((x) => ({ default: x.Jar }))), Lolly = lazy(() => toys().then((x) => ({ default: x.Lolly })));
+const SunFace = lazy(() => toys().then((x) => ({ default: x.SunFace }))), Washing = lazy(() => toys().then((x) => ({ default: x.Washing }))), Window = lazy(() => toys().then((x) => ({ default: x.Window })));
 
 export interface Ctx { w: CityWeather; h: number; /** The exact moment while live; light changes within an hour. */ at?: number | undefined; u: Units; size: Size }
 interface Part { value: ReactNode; note: string; art: ReactNode; /** What a finger can do with it. */ play?: string }
@@ -146,7 +149,7 @@ export function Module({ id, ...c }: Ctx & { id: ModuleId }) {
         <p className={css.note}>{p.note}</p>
         {p.play && <p className={css.play} aria-hidden="true">{p.play}</p>}
       </div>
-      {p.art && <div className={css.art}>{p.art}</div>}
+      {p.art && <div className={css.art}><Suspense fallback={null}>{p.art}</Suspense></div>}
     </div>
   );
 }
