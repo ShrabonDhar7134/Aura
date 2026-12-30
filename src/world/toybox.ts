@@ -10,7 +10,8 @@ export const toybox = {
   /** Finds what is under a point in CSS pixels. With `touch` it also makes it react. Set by the 3D city. */
   pick: null as null | ((x: number, y: number, touch: boolean) => FindId | null),
   /** Makes one of a kind react without a tap, and says where it is on screen. */
-  show: null as null | ((id: FindId) => { x: number; y: number }),
+  show: null as null | ((id: FindId) => { x: number; y: number; /** Where it is by the time the camera has arrived. */ now?: () => { x: number; y: number; below: boolean } }),
+  filming: false,
   /** Asks the canvas for a picture. */
   photo: null as null | (() => HTMLCanvasElement),
   /** Free camera of the Explore screen: angles in radians, distance and the point being looked at. */

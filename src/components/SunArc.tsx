@@ -4,6 +4,8 @@ import { useAdvice } from '../store/hooks';
 import { useStore } from '../store/store';
 import { clock, onClock, setTime } from '../store/time';
 import { stage, wake } from '../world/stage';
+import { blip } from '../features/blip';
+import { toybox } from '../world/toybox';
 import css from './SunArc.module.css';
 import { describeHour, timeKeys } from './timeControl';
 
@@ -14,7 +16,7 @@ const GROUND = 0.8, PAD = 0.075;
 export function SunArc() {
   const box = useRef<HTMLDivElement>(null), handle = useRef<HTMLDivElement>(null), bubble = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const { weather, city, profile, units, hour } = useStore();
+  const { weather, city, profile, units, hour, live } = useStore();
   const advice = useAdvice();
   const day = Math.floor(hour / 24);
   const place = useMemo(() => weather ?? { city, utcOffsetSec: 0, dayStart: new Date().setHours(0, 0, 0, 0) }, [weather, city]);
@@ -53,7 +55,7 @@ export function SunArc() {
     return () => { off(); removeEventListener('scroll', move); removeEventListener('resize', move); stage.sun = null; };
   }, [curve, size]);
 
-  const drag = useRef(false);
+  const drag = useRef(false), from = useRef(0);
   const toHour = (clientX: number) => {
     const r = box.current!.getBoundingClientRect();
     return day * 24 + Math.min(23.98, Math.max(0, (((clientX - r.left) / r.width - PAD) / (1 - 2 * PAD)) * 24));
@@ -79,9 +81,9 @@ export function SunArc() {
         <div
           className={css.grip} role="slider" tabIndex={0} aria-label="Time of day. Drag the sun." aria-valuemin={0} aria-valuemax={23} aria-valuenow={hour % 24} aria-valuetext={label}
           onKeyDown={timeKeys}
-          onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.held = ''; wake(); }}
-          onPointerMove={(e) => { if (!drag.current) return; const h = toHour(e.clientX); if (Math.floor(h) !== hour) navigator.vibrate?.(4); setTime(h); }}
-          onPointerUp={(e) => { drag.current = false; delete e.currentTarget.dataset.held; }}
+          onPointerDown={(e) => { drag.current = true; from.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.held = ''; wake(); }}
+          onPointerMove={(e) => { if (!drag.current || (Math.abs(e.clientX - from.current) < 4 && live)) return; const h = toHour(e.clientX); if (Math.floor(h) !== hour) navigator.vibrate?.(4); setTime(h); }}
+          onPointerUp={(e) => { if (Math.abs(e.clientX - from.current) < 4 && sunAt(place, clock.h).altitude > 0) { toybox.show?.('sun'); wake(1500); blip('sun'); useStore.getState().touch('sun', e.clientX, e.clientY); } drag.current = false; delete e.currentTarget.dataset.held; }}
           onPointerCancel={(e) => { drag.current = false; delete e.currentTarget.dataset.held; }}
         >
           <span ref={bubble} className={css.bubble}><Bubble /></span>

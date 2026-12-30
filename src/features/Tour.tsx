@@ -4,6 +4,7 @@ import { NO_SIM } from '../data/sim';
 import { Icon } from '../components/Icon';
 import { useStore, type Store } from '../store/store';
 import { jumpTo, playFromStart } from '../store/time';
+import { toybox, toys } from '../world/toybox';
 import css from './Tour.module.css';
 
 interface Step { path: string; secs: number; title: string; say: string; run?: () => void }
@@ -15,19 +16,20 @@ const peek = (y: number) => { if (innerWidth < 900) setTimeout(() => scrollTo({ 
 
 /** 180 seconds. Times are what a presenter needs to talk, not what the animation needs. */
 export const STEPS: Step[] = [
-  { path: '/', secs: 16, title: 'One question, one answer', say: 'Most weather apps show numbers. AURA answers: what does today mean for me?', run: () => { S().set({ profile: 'runner' }); demo('clear-dawn'); } },
+  { path: '/', secs: 14, title: 'One question, one answer', say: 'Most weather apps show numbers. AURA answers: what does today mean for me?', run: () => { S().set({ profile: 'runner' }); demo('clear-dawn'); } },
   { path: '/', secs: 22, title: 'Play My Day', say: 'Twenty-four hours in twenty seconds. Light, city and advice come from the same data.', run: () => { setTimeout(playFromStart, 600); } },
-  { path: '/', secs: 14, title: 'Drag the sun', say: 'The sun is the time control. At noon the same runner hears something different.', run: () => jumpTo(12.5) },
-  { path: '/', secs: 18, title: 'Same sky, different life', say: 'Now it answers for someone with asthma. The whole page re-orders around air.', run: () => { S().set({ profile: 'asthma' }); S().set({ live: true }); jumpTo(8.5); setTimeout(() => scrollTo({ top: 560, behavior: 'smooth' }), 1200); } },
-  { path: '/timeline', secs: 18, title: 'The day as one ribbon', say: 'Thick means the hour suits you. The colour is that hour of sky. Drag to read it.', run: () => { S().set({ profile: 'runner' }); jumpTo(6.5); peek(330); } },
-  { path: '/breathe', secs: 16, title: 'Fly through the air', say: 'On a heavy haze day, drag to move through it. More dots, more fine particles.', run: () => demo('heavy-haze') },
-  { path: '/move', secs: 24, title: 'What if?', say: 'A labelled simulation. Add a cloudburst and the sky, the city and the advice all follow.', run: () => { demo('clear-dawn'); down('lab'); setTimeout(() => { if (S().touring) S().setSim({ ...NO_SIM, rain: 12, wind: 25 }); }, 3500); } },
+  { path: '/', secs: 12, title: 'Drag the sun', say: 'The sun is the time control. At noon the same runner hears something different.', run: () => jumpTo(12.5) },
+  { path: '/', secs: 16, title: 'Same sky, different life', say: 'Now it answers for someone with asthma. The whole page re-orders around air.', run: () => { S().set({ profile: 'asthma' }); S().set({ live: true }); jumpTo(8.5); setTimeout(() => scrollTo({ top: 560, behavior: 'smooth' }), 1200); } },
+  { path: '/explore', secs: 18, title: 'Touch the city', say: 'Everything here answers, with one fact from the forecast. The people and cars are imagined.', run: () => { S().set({ profile: 'runner' }); jumpTo(20.2); setTimeout(() => { if (S().touring) { toybox.show?.('tower'); toys.firework?.(); } }, 3600); setTimeout(() => { if (S().touring) toys.lanterns?.(); }, 8000); setTimeout(() => { if (S().touring) toybox.show?.('wheel'); }, 11000); } },
+  { path: '/timeline', secs: 16, title: 'The day as one ribbon', say: 'Thick means the hour suits you. The colour is that hour of sky. Drag to read it.', run: () => { S().set({ profile: 'runner' }); jumpTo(6.5); peek(330); } },
+  { path: '/breathe', secs: 14, title: 'Fly through the air', say: 'On a heavy haze day, drag to move through it. More dots, more fine particles.', run: () => demo('heavy-haze') },
+  { path: '/move', secs: 20, title: 'What if?', say: 'A labelled simulation. Add a cloudburst and the sky, the city and the advice all follow.', run: () => { demo('clear-dawn'); down('lab'); setTimeout(() => { if (S().touring) S().setSim({ ...NO_SIM, rain: 12, wind: 25 }); }, 3500); } },
   { path: '/globe', secs: 12, title: 'Leave the city', say: 'The Earth is under the same city. The bright half is where the sun is up.', run: () => S().setSim(NO_SIM) },
-  { path: '/globe/duel', secs: 16, title: 'City Duel', say: 'Two cities, one sky, one verdict for this profile. These two days are invented.', run: () => { jumpTo(7.5); peek(280); } },
-  { path: '/my-aura', secs: 14, title: 'Rearrange your sky', say: 'The homepage in miniature. Drag its layers, or use the buttons.' },
+  { path: '/globe/duel', secs: 14, title: 'City Duel', say: 'Two cities, one sky, one verdict for this profile. These two days are invented.', run: () => { jumpTo(7.5); peek(280); } },
+  { path: '/my-aura', secs: 12, title: 'Rearrange your sky', say: 'The homepage in miniature. Drag its layers, or use the buttons.' },
   { path: '/', secs: 10, title: 'The sky, tuned to you', say: 'It works with a keyboard, without motion, without 3D and offline. Questions?', run: () => { S().set({ profile: 'runner' }); jumpTo(17.4); } },
 ];
-const KEEP = ['profile', 'city', 'saved', 'sens', 'layouts', 'units', 'motion', 'quality', 'trip', 'welcomed', 'tilt', 'lastDemo'] as const satisfies readonly (keyof Store)[];
+const KEEP = ['profile', 'city', 'saved', 'sens', 'layouts', 'units', 'motion', 'quality', 'trip', 'welcomed', 'tilt', 'lastDemo', 'paint', 'bustle', 'finds'] as const satisfies readonly (keyof Store)[];
 
 export function Tour() {
   const go = useNavigate();

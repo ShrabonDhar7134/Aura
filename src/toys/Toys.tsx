@@ -61,7 +61,7 @@ export function Lolly({ feels, curve }: { feels: number; curve: number[] }) {
 /** The sun, watching you. It puts its shades on when UV reaches 3 and sleeps when there is none. */
 export function SunFace({ uv }: { uv: number }) {
   const s = useRef({ uv: 0, lx: 0, ly: 0, spin: 0, pop: 0, was: false, shade: 0, nap: 1 });
-  const { ref } = useToy(({ g, w, h, t, dt, hand }) => {
+  const { ref } = useToy(({ g, w, h, t, dt, hand, ink }) => {
     const k = s.current, e = Math.min(1, dt * 5);
     k.uv = lerp(k.uv, uv, Math.min(1, dt * 3)); k.shade = lerp(k.shade, uv >= UV.protect ? 1 : 0, e); k.nap = lerp(k.nap, uv < 0.5 && k.pop < 0.1 ? 1 : 0, e); k.pop *= Math.exp(-dt * 2.4);
     const cx = w * 0.5, cy = h * 0.52, R = Math.min(w, h) * 0.24;
@@ -79,7 +79,7 @@ export function SunFace({ uv }: { uv: number }) {
     for (const m of [-1, 1]) { const ex = cx + m * R * 0.33 + ox, ey = cy - R * 0.1 + oy, open = (1 - k.nap) * (Math.sin(t * 0.9) > 0.985 ? 0.1 : 1); if (open < 0.3) { g.beginPath(); g.arc(ex, ey, R * 0.12, 0.2, Math.PI - 0.2); g.stroke(); } else { g.beginPath(); g.ellipse(ex, ey, R * 0.085, R * 0.13 * open, 0, 0, 7); g.fill(); } }
     g.beginPath(); if (k.nap > 0.6) g.ellipse(cx + ox, cy + R * 0.34 + oy, R * 0.07, R * (0.07 + 0.03 * Math.sin(t * 1.6)), 0, 0, 7); else g.arc(cx + ox, cy + R * 0.2 + oy, R * (0.24 + k.pop * 0.1), 0.25, Math.PI - 0.25); g.stroke();
     if (k.shade > 0.02) { const y = cy - R * 0.12 + oy - (1 - k.shade) * R * 0.95; g.globalAlpha = k.shade; g.fillStyle = '#1b1f2a'; for (const m of [-1, 1]) { g.beginPath(); g.roundRect(cx + ox + (m < 0 ? -R * 0.66 : R * 0.06), y - R * 0.17, R * 0.6, R * 0.36, [R * 0.06, R * 0.06, R * 0.2, R * 0.2]); g.fill(); } g.fillRect(cx + ox - R * 0.7, y - R * 0.17, R * 1.4, R * 0.08); g.fillStyle = 'rgb(255 255 255 / 0.5)'; g.beginPath(); g.moveTo(cx + ox - R * 0.5, y - R * 0.06); g.lineTo(cx + ox - R * 0.36, y - R * 0.06); g.lineTo(cx + ox - R * 0.5, y + R * 0.12); g.fill(); g.globalAlpha = 1; }
-    if (k.nap > 0.6) { g.fillStyle = D; g.textAlign = 'center'; for (let i = 0; i < 3; i++) { const q = (t * 0.35 + i / 3) % 1; g.globalAlpha = Math.sin(q * Math.PI) * 0.8; g.font = `700 ${R * (0.18 + q * 0.2)}px 'Anybody Variable', sans-serif`; g.fillText('z', cx + R * (1.05 + q * 0.5), cy - R * (0.5 + q * 0.8)); } g.globalAlpha = 1; }
+    if (k.nap > 0.6) { g.fillStyle = ink; g.textAlign = 'center'; for (let i = 0; i < 3; i++) { const q = (t * 0.35 + i / 3) % 1; g.globalAlpha = Math.sin(q * Math.PI) * 0.8; g.font = `700 ${R * (0.18 + q * 0.2)}px 'Anybody Variable', sans-serif`; g.fillText('z', cx + R * (1.05 + q * 0.5), cy - R * (0.5 + q * 0.8)); } g.globalAlpha = 1; }
   }, [uv]);
   return <canvas ref={ref} className={css.toy} aria-hidden="true" />;
 }

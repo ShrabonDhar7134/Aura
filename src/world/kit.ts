@@ -46,7 +46,7 @@ export function skyLit(kind: 'building' | 'ground' | 'tree' | 'plain'): MeshLamb
         int si = gl_FragCoord.x > uSplit ? 1 : 0;
         #ifdef K_GROUND
           float d = shoreZ(vW.x) - vW.z;
-          vec3 sand = vec3(.78, .66, .48), soil = vec3(.42, .45, .38), road = vec3(.2, .22, .24);
+          vec3 sand = vec3(.62, .48, .30), soil = vec3(.42, .45, .38), road = vec3(.2, .22, .24);
           vec3 g = mix(sand, soil, smoothstep(1.5, 1.9, d));
           g = mix(g, road, smoothstep(.03, 0., abs(d - 2.35) - .22));
           if (d > 2.9) { vec2 r = abs(fract(vec2(vW.x, vW.z) / 2.4 + .5) - .5) * 2.4; g = mix(g, road, smoothstep(.02, 0., min(r.x, r.y) - .2)); }

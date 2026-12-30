@@ -12,7 +12,7 @@ const r = (i: number) => N[((Math.floor(i) % 200) + 200) % 200]!;
 const SKIN = '#a96b45', DARK = '#1d2b33';
 
 /** Night dims painted things without turning them grey. */
-const dim = (c: string, n: number, by = 0.62) => `color-mix(in oklab, ${c}, #0b1f33 ${Math.round(n * by * 100)}%)`;
+const dim = (c: string, n: number, by = 0.44) => `color-mix(in oklab, ${c}, #0b1f33 ${Math.round(n * by * 100)}%)`;
 const limb = (g: CanvasRenderingContext2D, c: string, w: number, ...p: P[]) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
 const dot = (g: CanvasRenderingContext2D, c: string, x: number, y: number, a: number, b = a, t = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, t, 0, 7); g.fill(); };
 const box = (g: CanvasRenderingContext2D, c: string, x: number, y: number, w: number, h: number, q: number | number[] = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, q); g.fill(); };
@@ -182,7 +182,7 @@ const photographer: Draw = (s) => {
   limb(g, dim('#3b3f63', night, 0.35), z * 0.46, [x, y - z * 1.8], [x - z * 0.45, y]); limb(g, dim('#484d78', night, 0.35), z * 0.46, [x, y - z * 1.8], [x + z * 0.4, y]); limb(g, dim('#e8604a', night, 0.3), z * 1.02, [x, y - z * 2], [x + z * 0.3, y - z * 2.95]); limb(g, dim(SKIN, night, 0.3), z * 0.27, [x + z * 0.45, y - z * 2.9], [x + z * 1, y - z * 2.45], [cx - z * 0.35, cy + z * 0.15]); head(g, x + z * 0.72, y - z * 3.85, z * 0.54, '#40302a', '#8d5a3b'); g.fillStyle = dim('#2f8f8b', night, 0.3); g.beginPath(); g.ellipse(x + z * 0.6, y - z * 4.2, z * 0.62, z * 0.34, -0.1, Math.PI, 0); g.fill(); box(g, metal, cx - z * 0.45, cy - z * 0.38, z * 0.95, z * 0.74, 6); box(g, metal, cx + z * 0.45, cy - z * 0.25, z * 0.5, z * 0.48, 4); dot(g, '#9adcf0', cx + z * 0.97, cy, z * 0.08, z * 0.2);
   // Tap: the shot develops as this hour's real light.
   if (clicks > 0) { const k = 1 - kick, e = 1 - (1 - clamp01(k * 2.2)) ** 3, W = Math.min(h * 0.36, w * 0.34), px = w * (w > 700 ? 0.68 : 0.72), py = lerp(h * 1.1, h * 0.42, e); g.save(); g.translate(px, py); g.rotate(-0.07 + (clicks % 3) * 0.07 + (1 - e) * 0.5); box(g, 'rgb(10 25 35 / 0.25)', -W / 2 + 6, -W / 2 + 9, W, W * 1.18, 4); box(g, '#fffaf0', -W / 2, -W / 2, W, W * 1.18, 4); const i = W * 0.86, q = g.createLinearGradient(0, -i / 2, 0, i / 2); q.addColorStop(0, top); q.addColorStop(1, hor); g.save(); g.beginPath(); g.rect(-i / 2, -W * 0.43, i, i); g.clip(); g.fillStyle = q; g.fillRect(-i / 2, -W * 0.43, i, i); if (night < 0.5) dot(g, sun, i * 0.2, -W * 0.18, i * 0.09); land(g, -i / 2, -W * 0.43, i, i); g.globalAlpha = 1 - clamp01((k - 0.35) * 1.8); g.fillStyle = '#4d5350'; g.fillRect(-i / 2, -W * 0.43, i, i); g.restore(); g.globalAlpha = 1; g.restore(); }
-  if (kick > 0.93) { g.globalAlpha = (kick - 0.93) * 11; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+  if (kick > 0.93) { g.globalAlpha = (kick - 0.93) * 6; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
   weather(s);
 };
 

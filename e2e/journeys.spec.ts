@@ -76,7 +76,7 @@ test('a slow screen never steals focus from someone already acting', async ({ pa
 test('every feature is one search away', async ({ page }) => {
   await open(page);
   await page.keyboard.press('Control+k');
-  for (const [q, name] of [['play', 'Play my day'], ['simulation', 'What If Lab'], ['duel', 'City Duel'], ['postcard', 'Sky Postcard'], ['journal', 'Sky Journal'], ['umbrella', 'Pack for it'], ['calendar', 'Plan it'], ['golden', 'Light Chaser'], ['ambience', 'Turn sound on'], ['tour', 'Start the guided tour'], ['heatwave', 'Heatwave']] as const) {
+  for (const [q, name] of [['play', 'Play my day'], ['simulation', 'What If Lab'], ['duel', 'City Duel'], ['postcard', 'Sky Postcard'], ['journal', 'Sky Journal'], ['umbrella', 'Pack for it'], ['calendar', 'Plan it'], ['golden', 'Light Chaser'], ['ambience', 'Turn sound on'], ['tour', 'Start the guided tour'], ['video', 'Film my day'], ['secrets', 'Field guide'], ['jacket', 'Can I'], ['heatwave', 'Heatwave']] as const) {
     await page.getByRole('combobox', { name: /^Search/ }).fill(q);
     await expect(page.getByRole('option', { name: new RegExp(name) }).first()).toBeVisible();
   }
@@ -161,7 +161,7 @@ test('the tour moves through screens and gives settings back', async ({ page }) 
   await page.getByRole('button', { name: 'Start the tour' }).click();
   await expect(page.getByText('One question, one answer')).toBeVisible();
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page).toHaveURL(/\/timeline$/);
+  await expect(page).toHaveURL(/\/explore$/);
   await page.getByRole('button', { name: 'End', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Profile: Commuter/ })).toBeVisible();
   await expect(page.getByText('Demo scenario: Monsoon')).toBeVisible();

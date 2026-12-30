@@ -58,7 +58,7 @@ export function factFor(id: FindId, w: CityWeather, hour: number, u: Units, moon
     case 'parasol': return x.uv === null ? none : x.uv >= 3 ? `UV ${Math.round(x.uv)}. Shade is a good idea.` : `UV ${Math.round(x.uv)}. More for show than for shade.`;
     case 'turbine': return wind ? `Turning in ${wind}.` : none;
     case 'kite': return wind ? `Flying in ${wind}.` : none;
-    case 'umbrella': return (x.rain ?? 0) > 0.1 ? `${x.rain} mm in the hour shown.` : 'This rain is yours. The forecast is dry.';
+    case 'umbrella': return x.rain === null ? none : (x.rain ?? 0) > 0.1 ? `${x.rain} mm in the hour shown.` : 'This rain is pretend. The forecast hour is dry.';
     case 'rainbow': return 'Always opposite the sun, and only when it is below about 42°.';
     case 'moon': return `${moon} on this date.`;
     case 'star': return x.cloud === null ? 'A wish, then.' : `The real sky has ${Math.round(x.cloud)}% cloud.`;

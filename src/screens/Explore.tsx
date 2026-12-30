@@ -28,6 +28,8 @@ export default function Explore() {
   const [toy, setToy] = useState<string | null>(null), [guide, setGuide] = useState(false), [left, setLeft] = useState<number | null>(null), [note, setNote] = useState('');
   const ctl = useRef<AbortController | null>(null), pad = useRef<HTMLDivElement>(null), timers = useRef<number[]>([]);
   const later = (f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); };
+  // Up close, the title would only be in the way.
+  const [close, setClose] = useState(false), seen = () => setClose(toybox.orbit.far < 40);
   const night = !!weather && sunAt(weather, hour + 0.5).altitude < -4;
   const live = useRef({ advice, hour, weather }); live.current = { advice, hour, weather };
 
@@ -43,10 +45,10 @@ export default function Explore() {
       const was = on.get(e.pointerId); if (!was) return;
       if (on.size === 1) orbitBy(-(e.clientX - was.x) * 0.0055, (e.clientY - was.y) * 0.004);
       on.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (on.size === 2) { const [a, b] = [...on.values()] as [{ x: number; y: number }, { x: number; y: number }], d = Math.hypot(a.x - b.x, a.y - b.y); if (gap) orbitBy(0, 0, gap / d); gap = d; }
+      if (on.size === 2) { const [a, b] = [...on.values()] as [{ x: number; y: number }, { x: number; y: number }], d = Math.hypot(a.x - b.x, a.y - b.y); if (gap) { orbitBy(0, 0, gap / d); seen(); } gap = d; }
     };
     const up = (e: PointerEvent) => { on.delete(e.pointerId); gap = 0; };
-    const wheel = (e: WheelEvent) => { e.preventDefault(); orbitBy(0, 0, Math.exp(e.deltaY * 0.0012)); };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); orbitBy(0, 0, Math.exp(e.deltaY * 0.0012)); seen(); };
     el.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); el.addEventListener('wheel', wheel, { passive: false });
     return () => { el.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); };
   }, []);
@@ -67,7 +69,7 @@ export default function Explore() {
     later(() => {
       if (id === 'star') shootingStar(0.5, 0.75);
       const p = toybox.show?.(id) ?? { x: innerWidth / 2, y: innerHeight * 0.4 };
-      later(() => { touch(id, p.x, p.y); blip(id); }, calm ? 0 : 950);
+      seen(); later(() => { const q = p.now?.(); touch(id, q?.x ?? p.x, q?.y ?? p.y, q?.below); blip(id); }, calm ? 60 : 1100);
     }, wait);
   };
   const spark = () => { toys.firework?.(); later(() => toys.firework?.(), 260); later(() => toys.firework?.(), 620); touch('firework', innerWidth / 2, innerHeight * 0.4); blip('firework'); };
@@ -83,20 +85,20 @@ export default function Explore() {
     if (left !== null) { ctl.current?.abort(); pausePlay(); return; }
     if (!toybox.photo || !canFilm()) { setNote('This browser cannot record the city. The photo button still works.'); return; }
     ctl.current = new AbortController();
-    setNote(''); setLeft(12); resetOrbit(); set({ touched: null });
+    setNote(''); setLeft(12); resetOrbit(); seen(); set({ touched: null });
     const day = Math.floor(hour / 24) * 24; useStore.setState({ hour: day }); jumpTo(day); play(12_000, day);
     film(words, setLeft, ctl.current.signal).then((f) => { save(f); setNote('Film saved. It was made on this device and sent nowhere.'); }).catch((e: unknown) => setNote(e instanceof DOMException && e.name === 'AbortError' ? 'Film stopped.' : 'The recording did not finish.')).finally(() => { setLeft(null); pausePlay(); });
   };
   const n = Object.keys(finds).length;
-  const cam = (name: string, icon: IconName, f: () => void) => <button key={name} onClick={f} aria-label={name} title={name}><Icon name={icon} /></button>;
+  const cam = (name: string, icon: IconName, f: () => void) => <button key={name} onClick={() => { f(); seen(); }} aria-label={name} title={name}><Icon name={icon} /></button>;
   return (
-    <div className={css.screen} data-filming={left !== null || undefined}>
+    <div className={css.screen} data-filming={left !== null || undefined} data-close={close || undefined}>
       <div ref={pad} className={css.pad} />
       <h1 id="title" tabIndex={-1} className={css.title}>Touch the city.</h1>
-      <p className={css.lead}>{toy ? <><span className="tag">Play weather</span> Not the forecast.</> : 'Tap things. Drag to look around.'}</p>
+      <p className={css.lead}>{toy ? <span className="tag">Play weather, not the forecast</span> : 'Tap things. Drag to look around.'}</p>
       <div className={css.cam} role="group" aria-label="Camera" data-solid>
         {cam('Turn left', 'left', () => orbitBy(-0.45, 0))}{cam('Turn right', 'right', () => orbitBy(0.45, 0))}{cam('Look from higher', 'up', () => orbitBy(0, 0.2))}{cam('Look from lower', 'down', () => orbitBy(0, -0.2))}{cam('Closer', 'plus', () => orbitBy(0, 0, 0.72))}{cam('Further', 'minus', () => orbitBy(0, 0, 1.4))}
-        <button className={css.reset} onClick={resetOrbit}>Reset</button>
+        <button className={css.reset} onClick={() => { resetOrbit(); seen(); }}>Reset</button>
       </div>
       <div className={css.tray} data-solid>
         <p role="status" className={css.note}>{left !== null ? `Filming your day, ${left} seconds left` : note}</p>

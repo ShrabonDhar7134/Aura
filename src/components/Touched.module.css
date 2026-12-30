@@ -1,7 +1,7 @@
 .live { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
-.note { position: absolute; width: 276px; translate: -50% calc(-100% - 26px); background: var(--ink); color: var(--surface); border-radius: 18px; padding: 14px 18px 15px; font-size: 0.9375rem; line-height: 1.35; pointer-events: auto; transform-origin: calc(50% + var(--nib)) 100%; animation: up 420ms cubic-bezier(0.3, 1.5, 0.4, 1); }
+.note { position: absolute; width: 276px; translate: -50% calc(-100% - 14px); background: var(--ink); color: var(--surface); border-radius: 18px; padding: 14px 18px 15px; font-size: 0.9375rem; line-height: 1.35; pointer-events: auto; transform-origin: calc(50% + var(--nib)) 100%; animation: up 420ms cubic-bezier(0.3, 1.5, 0.4, 1); }
 .note::after { content: ''; position: absolute; left: calc(50% + var(--nib) - 9px); bottom: -10px; width: 18px; height: 11px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.note[data-below] { translate: -50% 34px; transform-origin: calc(50% + var(--nib)) 0; }
+.note[data-below] { translate: -50% 16px; transform-origin: calc(50% + var(--nib)) 0; }
 .note[data-below]::after { bottom: auto; top: -10px; rotate: 180deg; }
 .note b { font: 400 1.25rem/1.1 var(--display); font-variation-settings: 'wght' 620, 'wdth' 90; display: block; margin-bottom: 4px; }
 .fresh { margin-top: 8px; font-weight: 600; }

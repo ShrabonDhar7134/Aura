@@ -15,7 +15,7 @@ type Ask = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<s
 
 export default function MyAura() {
   const s = useStore();
-  const { set, profile, sens, units, motion, quality, trip, saved, tilt, sound } = s;
+  const { set, profile, sens, units, motion, quality, trip, saved, tilt, sound, paint, bustle } = s;
   const [sure, setSure] = useState(false);
   const [tiltNote, setTiltNote] = useState('');
   const toggleTilt = (on: boolean) => {
@@ -48,6 +48,8 @@ export default function MyAura() {
           <Segmented label="Wind speed" value={units.speed} options={[['kmh', 'km/h'], ['mph', 'mph']] as const} onChange={(speed) => set({ units: { ...units, speed } })} />
           <Segmented label="Movement" hint="Calm removes camera moves and drifting. Everything still works." value={motion} options={[['system', 'Match device'], ['full', 'Full'], ['calm', 'Calm']] as const} onChange={(v) => set({ motion: v })} />
           <Segmented label="3D detail" hint="Automatic adjusts itself to keep your device smooth. Off uses a flat sky." value={quality} options={[['auto', 'Automatic'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['off', 'Off']] as const} onChange={(v) => set({ quality: v })} />
+          <Segmented label="City paint" value={paint} options={[['paper', 'Paper'], ['candy', 'Candy'], ['brick', 'Brick'], ['ink', 'Ink']] as const} onChange={(v) => set({ paint: v })} />
+          <Segmented label="Streets" hint="How crowded the toy city is. It is imagined, not measured." value={bustle} options={[['quiet', 'Quiet'], ['usual', 'Usual'], ['busy', 'Busy']] as const} onChange={(v) => set({ bustle: v })} />
           <Segmented label="Sound" hint="Wind, rain and night, made in your browser. It stops when you leave." value={sound ? 1 : 0} options={[[0, 'Off'], [1, 'On']] as const} onChange={(v) => set({ sound: v === 1 })} />
           <div><Segmented label="Tilt to look around" hint={tiltNote || 'On phones, moving the device shifts the view a little.'} value={tilt ? 1 : 0} options={[[0, 'Off'], [1, 'On']] as const} onChange={(v) => toggleTilt(v === 1)} /></div>
         </div>

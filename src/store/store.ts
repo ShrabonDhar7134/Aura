@@ -58,10 +58,10 @@ interface Session {
   touring: boolean;
   sound: boolean;
   /** The thing just touched, and where on screen. */
-  touched: { id: FindId; x: number; y: number; fresh: boolean; n: number } | null;
+  touched: { id: FindId; x: number; y: number; fresh: boolean; n: number; below?: boolean } | null;
 }
 interface Actions {
-  touch: (id: FindId, x: number, y: number) => void;
+  touch: (id: FindId, x: number, y: number, below?: boolean) => void;
   set: (s: Partial<Saved & Session>) => void;
   loadCity: (c: City) => Promise<void>;
   loadDemo: (id: string) => void;
@@ -92,9 +92,9 @@ export const useStore = create<Store>()(
         ...DEFAULTS,
         base: null, weather: null, status: 'loading', error: null, refreshing: false, sim: NO_SIM, hour: 0, now: 0, live: true, playing: false, paused: false, panel: 'none', touring: false, sound: false, touched: null,
         set,
-        touch: (id, x, y) => {
+        touch: (id, x, y, below) => {
           const { finds, touched } = get(), fresh = !finds[id];
-          set({ touched: { id, x, y, fresh, n: (touched?.n ?? 0) + 1 }, ...(fresh && { finds: { ...finds, [id]: new Date().toLocaleDateString('en-CA') } }) });
+          set({ touched: { id, x, y, below: below ?? y < 210, fresh, n: (touched?.n ?? 0) + 1 }, ...(fresh && { finds: { ...finds, [id]: new Date().toLocaleDateString('en-CA') } }) });
         },
         loadCity: async (city) => {
           inflight?.abort();

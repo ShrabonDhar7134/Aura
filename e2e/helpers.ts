@@ -18,7 +18,7 @@ export async function open(page: Page, path = '/', state: Record<string, unknown
   await expect(page.locator('#title')).toBeVisible();
 }
 export const headline = (page: Page) => page.locator('#title > .sr');
-export const SCREENS = ['/', '/timeline', '/breathe', '/move', '/globe', '/globe/duel', '/alerts', '/my-aura'];
+export const SCREENS = ['/', '/timeline', '/breathe', '/move', '/globe', '/globe/duel', '/alerts', '/my-aura', '/explore'];
 
 /** Labelled fixture in Open-Meteo's response shape. Values are invented; only the format is real. */
 export async function fakeOpenMeteo(page: Page, opts: { air?: boolean; fail?: boolean } = {}): Promise<void> {

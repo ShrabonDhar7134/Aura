@@ -284,7 +284,7 @@ function step(L: Built2, dt: number, real: number): void {
     put(L.bodies, i, p.x, step2, z, size, 0, lean); put(L.heads, i, p.x, step2, z, size, 0, lean);
     if (p.kind !== 'bathe' && s.umbrellas * p.size > 0.05) put(L.brolly, i, p.x, step2, z, size * s.umbrellas, p.hop * 14, wind.x * -0.18); else hide(L.brolly, i);
   });
-  L.parasol.forEach((p, i) => { p.spin = fade(p.spin, 1.2); const v = Math.max(0.001, Math.min(1, s.parasols * 2.4 - p.need)); put(L.parasols, i, p.x, 0, shoreZ(p.x) - p.d, 0.25 + 0.75 * v, p.spin * 12 + i, 0.1 * Math.sin(i * 7) + Math.sin(t * 1.6 + i) * gale * 0.05, v); });
+  L.parasol.forEach((p, i) => { p.spin = fade(p.spin, 1.2); const v = Math.max(0.001, Math.min(1, s.parasols * 2.4 - p.need)); put(L.parasols, i, p.x, v < 0.02 ? -9 : 0, shoreZ(p.x) - p.d, 0.25 + 0.75 * v, p.spin * 12 + i, 0.1 * Math.sin(i * 7) + Math.sin(t * 1.6 + i) * gale * 0.05, v); });
 
   L.spin += dt * 0.16 * s.wheel + kick.wheel * real * 2.4;
   L.rotor.rotation.z = L.spin;
@@ -418,7 +418,7 @@ export function Life({ city }: { city: Built }) {
   const { camera, gl, scene } = useThree();
   useEffect(() => {
     toybox.pick = (x, y, touch) => pick(L, city, camera, gl, x, y, touch);
-    toys.firework = () => firework(L, (Math.random() - 0.4) * 15, 11 + Math.random() * 5, -2 - Math.random() * 5);
+    toys.firework = () => firework(L, (Math.random() - 0.4) * (toybox.filming ? 9 : 15), (toybox.filming ? 9.5 : 11) + Math.random() * 4, -2 - Math.random() * 5);
     toys.lanterns = () => release(L, 12);
     toybox.photo = () => { gl.render(scene, camera); const c = document.createElement('canvas'); c.width = gl.domElement.width; c.height = gl.domElement.height; c.getContext('2d')!.drawImage(gl.domElement, 0, 0); return c; };
     toybox.show = (id) => {
@@ -429,13 +429,20 @@ export function Life({ city }: { city: Built }) {
       if (id === 'moon') { const p = U.uMoon.value; return { x: p.x * w, y: (1 - p.y) * h }; }
       if (id === 'rainbow' || id === 'star') return { x: w * 0.5, y: h * 0.32 };
       if (id === 'dolphin') { if (free) lookAt(1, 1, 10, 24); pulse(1, 10.5, 1); Object.assign(L.leap, { x: 1, z: 10.5, t: 0 }); return { x: w * 0.5, y: h * 0.5 }; }
-      if (id === 'tower') { const b = city.boxes.reduce((a, c) => (c.h > a.h ? c : a)); if (free) lookAt(b.x, 4.5, b.z, 34); pulse(b.x, b.z, 1); return { x: w * 0.5, y: h * 0.45 }; }
+      if (id === 'tower') { const b = city.boxes.reduce((a, c) => (c.h > a.h ? c : a)); if (free && !toybox.filming) lookAt(b.x, 4.5, b.z, 34); pulse(b.x, b.z, 1); return { x: w * 0.5, y: h * 0.45 }; }
       const all = things(L, city).filter((t) => t.id === id && Math.abs(t.p.x) < 19), t = all.sort((a, b) => Math.abs(a.p.x - 1.5) - Math.abs(b.p.x - 1.5))[0];
       if (!t) return { x: w * 0.5, y: h * 0.4 };
-      if (free) { toybox.orbit.az = 0.18; lookAt(t.p.x, t.p.y, t.p.z, { lighthouse: 20, wheel: 17, turbine: 20, cloud: 26, balloon: 22, visitor: 26 }[id as string] ?? 12); }
+      if (free) { toybox.orbit.az = 0.18; lookAt(t.p.x, t.p.y, t.p.z, { lighthouse: 20, wheel: 17, turbine: 20, cloud: 26, balloon: 22, visitor: 26, kite: 15, umbrella: 9, walker: 9, car: 9, parasol: 10 }[id as string] ?? 12); }
       setTimeout(t.go, isCalm() ? 0 : free ? 650 : 0);
       A.copy(t.p).project(camera);
-      return free ? { x: w * 0.5, y: h * 0.42 } : { x: (A.x * 0.5 + 0.5) * w, y: (0.5 - A.y * 0.5) * h };
+      const at = t.p.clone(), now = () => {
+        const q = things(L, city).filter((o) => o.id === id).sort((a, b) => a.p.distanceToSquared(at) - b.p.distanceToSquared(at))[0] ?? t;
+        const edge = (k: number) => { A.copy(q.p); A.y += q.r * k; A.project(camera); return { x: (A.x * 0.5 + 0.5) * w, y: (0.5 - A.y * 0.5) * h }; };
+        // Beside the thing, never on top of it.
+        const top = edge(1.15), below = top.y < 210;
+        return { ...(below ? edge(-1.15) : top), below };
+      };
+      return free ? { x: w * 0.5, y: h * 0.42, now } : { x: (A.x * 0.5 + 0.5) * w, y: (0.5 - A.y * 0.5) * h };
     };
     return () => {
       toybox.pick = toybox.show = toybox.photo = null; toys.firework = toys.lanterns = null;
@@ -447,7 +454,7 @@ export function Life({ city }: { city: Built }) {
     const t = U.uT.value, d = Math.min(0.1, Math.max(0, t - last.t)); last.t = t;
     // On the globe the city is a dot, so its people can wait.
     if (stage.scene === 'globe' && U.uSpace.value > 0.9) return;
-    step(L, d, Math.min(dt, 0.05));
+    step(L, d, Math.min(dt, 0.25));
   });
   return <primitive object={L.root} />;
 }
