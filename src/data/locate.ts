@@ -13,3 +13,11 @@ export function locate(): Promise<City> {
     }, () => no(new Error('denied')), { timeout: 10_000, maximumAge: 600_000 });
   });
 }
+
+/** For the route only: the unrounded position. It stays in memory, is never stored, and goes to the map and route services. */
+export function exactSpot(): Promise<{ spot: { lat: number; lon: number }; city: City }> {
+  return new Promise((ok, no) => {
+    if (!('geolocation' in navigator)) { no(new Error('unavailable')); return; }
+    navigator.geolocation.getCurrentPosition(({ coords }) => { void locate().then((city) => ok({ spot: { lat: coords.latitude, lon: coords.longitude }, city }), no); }, () => no(new Error('denied')), { timeout: 12_000, maximumAge: 60_000, enableHighAccuracy: true });
+  });
+}

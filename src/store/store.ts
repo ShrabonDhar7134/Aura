@@ -59,6 +59,8 @@ interface Session {
   touring: boolean;
   sound: boolean;
   /** The thing just touched, and where on screen. */
+  /** The exact start for a route, only while the page is open. Never saved. */
+  spot: { lat: number; lon: number } | null;
   touched: { id: FindId; x: number; y: number; fresh: boolean; n: number; below?: boolean } | null;
 }
 interface Actions {
@@ -91,7 +93,7 @@ export const useStore = create<Store>()(
       };
       return {
         ...DEFAULTS,
-        base: null, weather: null, status: 'loading', error: null, refreshing: false, sim: NO_SIM, hour: 0, now: 0, live: true, playing: false, paused: false, panel: 'none', touring: false, sound: false, touched: null,
+        base: null, weather: null, status: 'loading', error: null, refreshing: false, sim: NO_SIM, hour: 0, now: 0, live: true, playing: false, paused: false, panel: 'none', touring: false, sound: false, spot: null, touched: null,
         set,
         touch: (id, x, y, below) => {
           const { finds, touched } = get(), fresh = !finds[id];

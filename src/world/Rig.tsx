@@ -17,7 +17,7 @@ import { U } from './uniforms';
 type V3 = [number, number, number];
 interface Shot { pos: V3; look: V3; fov: number; /** Shifts the picture sideways, share of width. */ shift?: number; /** Raises the picture above a panel, share of height. */ lift?: number }
 /** [phone, wide] */
-const SHOTS: Record<Exclude<Scene, 'globe' | 'explore'>, [Shot, Shot]> = {
+const SHOTS: Record<Exclude<Scene, 'globe' | 'explore' | 'go'>, [Shot, Shot]> = {
   now: [{ pos: [-5, 7, 64], look: [1.5, 7.6, 0], fov: 32 }, { pos: [-7, 9, 60], look: [0, 7.4, 0], fov: 32, shift: -0.1 }],
   timeline: [{ pos: [57, 14, 68], look: [1, 7.6, 0], fov: 32, lift: 0.35 }, { pos: [50, 12, 30], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
   breathe: [{ pos: [4, 5.4, 21], look: [2, 7.6, -10], fov: 44 }, { pos: [4, 5.4, 21], look: [2, 7.4, -10], fov: 42 }],
@@ -134,7 +134,7 @@ export function Rig() {
     const free = stage.scene === 'explore', o = toybox.orbit;
     const shot: Shot = free
       ? { pos: [o.x + Math.sin(o.az) * Math.cos(o.el) * o.far, o.y + Math.sin(o.el) * o.far, o.z + Math.cos(o.az) * Math.cos(o.el) * o.far], look: [o.x, o.y, o.z], fov: portrait ? 40 : 34, lift: portrait ? 0.06 : 0.04 }
-      : SHOTS[stage.scene === 'globe' || stage.scene === 'explore' ? 'now' : stage.scene][portrait ? 0 : 1];
+      : SHOTS[stage.scene === 'globe' || stage.scene === 'explore' ? 'now' : stage.scene === 'go' ? 'move' : stage.scene][portrait ? 0 : 1];
     const r = ease(free ? 5.5 : 3.1);
     const drop = stage.scene === 'now' ? stage.scroll : 0;
     const vx = shot.pos[0], vy = shot.pos[1] - drop * 9, vz = shot.pos[2] + drop * 6;

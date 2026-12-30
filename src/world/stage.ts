@@ -1,5 +1,5 @@
 /** Small bridge between HTML and the canvas. Plain values, read every frame. */
-export type Scene = 'now' | 'timeline' | 'breathe' | 'move' | 'globe' | 'alerts' | 'aura' | 'duel' | 'explore';
+export type Scene = 'now' | 'timeline' | 'breathe' | 'move' | 'globe' | 'alerts' | 'aura' | 'duel' | 'explore' | 'go';
 
 export const stage = {
   scene: 'now' as Scene,

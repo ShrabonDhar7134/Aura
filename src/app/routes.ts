@@ -4,6 +4,7 @@ import type { Scene } from '../world/stage';
 export interface Screen { path: string; name: string; title: string; icon: IconName; scene: Scene; timed: boolean; hint: string; /** Reached from Now, More and search. The dock stays at its size. */ off?: boolean }
 export const SCREENS: Screen[] = [
   { path: '/', name: 'Now', title: 'Now', icon: 'now', scene: 'now', timed: true, hint: 'What today means for you' },
+  { path: '/go', name: 'Go', title: 'Go', icon: 'go', scene: 'go', timed: true, hint: 'Real places near you, and the way there' },
   { path: '/timeline', name: 'Timeline', title: 'Timeline', icon: 'timeline', scene: 'timeline', timed: true, hint: 'The whole day as one ribbon' },
   { path: '/breathe', name: 'Breathe', title: 'Breathe', icon: 'breathe', scene: 'breathe', timed: true, hint: 'Fly through the air' },
   { path: '/move', name: 'Move', title: 'Move', icon: 'move', scene: 'move', timed: true, hint: 'Find a window, or ask what if' },

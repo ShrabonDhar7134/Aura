@@ -17,6 +17,7 @@ import { stage, wake } from '../world/stage';
 import { Backdrop } from './Backdrop';
 import { screenAt } from './routes';
 
+const Go = lazy(() => import('../screens/Go'));
 const Timeline = lazy(() => import('../screens/Timeline'));
 const Breathe = lazy(() => import('../screens/Breathe'));
 const Move = lazy(() => import('../screens/Move'));
@@ -88,6 +89,7 @@ export function App() {
           <Suspense fallback={<div className="hold" />}>
             <Routes>
               <Route path="/" element={<Now onHero={onHero} />} />
+              <Route path="/go" element={<Go />} />
               <Route path="/timeline" element={<Timeline />} />
               <Route path="/breathe" element={<Breathe />} />
               <Route path="/move" element={<Move />} />

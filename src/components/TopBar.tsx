@@ -26,7 +26,7 @@ export function TopBar() {
   const calm = useCalm();
   const st = useStatus();
   return (
-    <header className={css.bar} data-plate={useLocation().pathname === '/globe/duel' || undefined}>
+    <header className={css.bar} data-plate={['/globe/duel', '/go'].includes(useLocation().pathname) || undefined}>
       <button className={css.city} onClick={() => set({ panel: 'command' })}>
         <b>{(weather?.city ?? city).name}</b>
         <span className={st.tag ? 'tag' : css.status}>{st.text}</span>

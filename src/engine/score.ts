@@ -86,8 +86,8 @@ export function scoreHour(w: CityWeather, x: Hour, rules: ScoreRules): Scored {
   put('sight', via(x.visibility, (v) => curve(CURVES.sight, v)), (x.visibility ?? 1e4) < 1000 ? 'Fog or thick haze.' : (x.visibility ?? 1e4) < 4000 ? 'Murky distance.' : 'Clear distance.');
 
   factors.sort((a, b) => b.cost - a.cost);
-  // A score built on nothing but daylight would be invented.
-  if (!factors.some((f) => f.id === 'heat' || f.id === 'rain' || f.id === 'air')) return { h: x.h, score: null, verdict: null, factors, cap: null, missing };
+  // Without the temperature an hour cannot be judged. Leaving it out would make a hot hour look easy.
+  if (weights.heat > 0 && x.feels === null) return { h: x.h, score: null, verdict: null, factors, cap: null, missing };
 
   let cap: Scored['cap'] = null;
   const limit = (hit: boolean, by: FactorId, max: number, reason: string) => {

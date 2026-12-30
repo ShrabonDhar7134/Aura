@@ -40,17 +40,22 @@ const HOUR = 3_600_000;
  * MET reports on UTC hours. India's clock is half an hour off those, so each local hour is read
  * between its two neighbours, and rain is shared out by overlap instead of being moved.
  */
+const blank = (h: number): Hour => ({ h, temp: null, feels: null, humidity: null, cloud: null, wind: null, windDir: null, gust: null, rain: null, rainChance: null, code: null, visibility: null, uv: null, aqi: null, pm25: null, pm10: null, o3: null, no2: null });
 export function metHours(steps: Step[], dayStart: number, n = 72): Hour[] {
   const at = new Map(steps.map((s) => [s.ms, s]));
+  // The first reading is often half an hour into the current local hour. It is the nearest truth for that hour.
+  const first = steps[0];
+  if (first && !at.has(first.ms - HOUR)) at.set(first.ms - HOUR, { ...first, ms: first.ms - HOUR, rain: null, chance: null });
   const mix = (a: Maybe | undefined, b: Maybe | undefined, k: number): Maybe => (k === 0 ? (a ?? null) : a == null || b == null ? null : a + (b - a) * k);
   return Array.from({ length: n }, (_, h) => {
     const t = dayStart + h * HOUR, lo = Math.floor(t / HOUR) * HOUR, k = (t - lo) / HOUR, a = at.get(lo), b = at.get(lo + HOUR);
     const f = (key: Exclude<keyof Step, 'ms' | 'symbol'>) => mix(a?.[key], b?.[key], k);
+    if (k === 0 && first && t < first.ms) return blank(h);
     const cloud = f('cloud'), fog = f('fog'), near = k < 0.5 ? a : b;
     const bearing = near?.dir ?? null;
     return {
       h, temp: f('temp'), feels: f('feels'), humidity: f('humidity'), cloud, wind: f('wind'), windDir: bearing, gust: f('gust'),
-      rain: k === 0 ? (a?.rain ?? null) : a?.rain == null || b?.rain == null ? null : a.rain * (1 - k) + b.rain * k,
+      rain: k === 0 ? (a?.rain ?? null) : b?.rain == null ? null : a?.rain == null ? b.rain : a.rain * (1 - k) + b.rain * k,
       rainChance: k === 0 ? (a?.chance ?? null) : a?.chance == null || b?.chance == null ? null : Math.max(a.chance, b.chance),
       code: symbolCode(near?.symbol ?? null),
       // No visibility in this feed. Widespread fog is the one case it lets us name.

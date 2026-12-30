@@ -5,7 +5,7 @@ import { useStore, type Quality } from '../store/store';
 import { isCalm } from '../store/time';
 import { onEnv } from './env';
 import { Rig } from './Rig';
-import { activity, onWake, wake, webgl } from './stage';
+import { activity, onWake, stage, wake, webgl } from './stage';
 import css from './World.module.css';
 
 type Tier = 'low' | 'medium' | 'high';
@@ -26,13 +26,13 @@ function Pulse({ onTier }: { onTier: (step: -1 | 1) => void }) {
     const loop = (t: number) => {
       const s = useStore.getState();
       const active = t < activity.until();
-      const asleep = document.hidden || (!active && (s.paused || isCalm()));
+      const asleep = document.hidden || (!active && (s.paused || isCalm() || stage.scene === 'go'));
       if (asleep) { raf = 0; last = 0; busy = []; return; }
       raf = requestAnimationFrame(loop);
       // Left alone, the sky drifts at a reduced rate. Rain needs a little more to read as rain.
-      const gap = active ? 0 : (s.weather?.hours[s.hour]?.rain ?? 0) > 0.2 ? 30 : 46;
+      const gap = stage.scene === 'go' ? 120 : active ? 0 : (s.weather?.hours[s.hour]?.rain ?? 0) > 0.2 ? 30 : 46;
       if (last && t - last < gap) return;
-      if (last && active) busy.push(t - last);
+      if (last && active && stage.scene !== 'go') busy.push(t - last);
       last = t;
       invalidate();
       if (busy.length >= 50 && t > judged) {

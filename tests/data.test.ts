@@ -62,6 +62,8 @@ describe('recorded real forecast', () => {
     // 14:00 in Chennai is 08:30 UTC, halfway between the first two readings.
     expect(w.hours[14]!.temp).toBeCloseTo((a.temp! + b.temp!) / 2, 5);
     expect(w.hours[12]!.temp).toBeNull();
+    expect(w.hours[13]!.temp).toBe(a.temp);
+    expect(w.hours[13]!.rain).toBe(a.rain);
     expect(w.hours[20]!.aqi).toBeGreaterThan(0);
     expect(w.hours[20]!.gust).toBeNull();
   });
