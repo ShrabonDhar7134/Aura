@@ -18,7 +18,7 @@ export function useStatus(): { text: string; tag: boolean } {
   if (!weather) return { text: error === 'offline' ? 'Offline' : 'Forecast unavailable', tag: false };
   const min = Math.max(0, Math.round((Date.now() - weather.fetchedAt) / 60_000));
   const ago = min < 1 ? 'just now' : min < 60 ? `${min} min ago` : min < 2880 ? `${Math.round(min / 60)} h ago` : `${Math.round(min / 1440)} days ago`;
-  return { text: `${error ? 'Offline copy, updated' : refreshing ? 'Refreshing, updated' : 'Updated'} ${ago}`, tag: false };
+  return { text: `${error ? 'Offline copy, updated' : refreshing ? 'Refreshing, updated' : weather.source === 'live' ? 'Live forecast,' : 'Updated'} ${ago}`, tag: false };
 }
 
 export function TopBar() {

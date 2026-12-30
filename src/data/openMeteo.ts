@@ -10,7 +10,10 @@ export const FORECAST_VARS = [
 ] as const;
 export const AIR_VARS = ['us_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide'] as const;
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(message: string, status = 0) { super(message); this.status = status; }
+}
 
 const query = (city: City, vars: readonly string[]) =>
   new URLSearchParams({
@@ -56,24 +59,22 @@ export function parseBlock(raw: unknown): Block {
   };
 }
 
+export type AirBlock = Block;
+/** Adds air by moment, not by position, so any forecast can use it. */
+export function attachAir(hours: Hour[], dayStart: number, a: Block | null): Hour[] {
+  if (!a) return hours;
+  const at = new Map(a.time.map((t, i) => [Date.parse(`${t}Z`) - a.utcOffsetSec * 1000, i]));
+  const c = Object.fromEntries(AIR_VARS.map((k) => [k, a.col(k)])) as Record<(typeof AIR_VARS)[number], Maybe[]>;
+  return hours.map((x) => { const i = at.get(dayStart + x.h * 3_600_000), v = (k: (typeof AIR_VARS)[number]): Maybe => (i === undefined ? null : (c[k][i] ?? null)); return { ...x, aqi: v('us_aqi'), pm25: v('pm2_5'), pm10: v('pm10'), o3: v('ozone'), no2: v('nitrogen_dioxide') }; });
+}
+export function tryAir(raw: unknown): Block | null { try { return raw === null ? null : parseBlock(raw); } catch { return null; } }
+
 export function normalise(city: City, forecastRaw: unknown, airRaw: unknown, fetchedAt: number): CityWeather {
   const f = parseBlock(forecastRaw);
-  let a: Block | null = null;
-  try {
-    a = airRaw === null ? null : parseBlock(airRaw);
-  } catch {
-    a = null;
-  }
   const fc = Object.fromEntries(FORECAST_VARS.map((k) => [k, f.col(k)])) as Record<(typeof FORECAST_VARS)[number], Maybe[]>;
-  const airAt = new Map<string, number>(a?.time.map((t, i) => [t, i]) ?? []);
-  const ac = a && (Object.fromEntries(AIR_VARS.map((k) => [k, a.col(k)])) as Record<(typeof AIR_VARS)[number], Maybe[]>);
   const at = (col: Maybe[], i: number): Maybe => col[i] ?? null;
-  const air = (k: (typeof AIR_VARS)[number], t: string): Maybe => {
-    const i = airAt.get(t);
-    return ac && i !== undefined ? at(ac[k], i) : null;
-  };
-
-  const hours: Hour[] = f.time.map((t, i) => ({
+  const dayStart = Date.parse(`${f.time[0]}Z`) - f.utcOffsetSec * 1000;
+  const hours = attachAir(f.time.map((_, i) => ({
     h: i,
     temp: at(fc.temperature_2m, i),
     feels: at(fc.apparent_temperature, i),
@@ -88,37 +89,16 @@ export function normalise(city: City, forecastRaw: unknown, airRaw: unknown, fet
     wind: at(fc.wind_speed_10m, i),
     windDir: at(fc.wind_direction_10m, i),
     gust: at(fc.wind_gusts_10m, i),
-    aqi: air('us_aqi', t),
-    pm25: air('pm2_5', t),
-    pm10: air('pm10', t),
-    o3: air('ozone', t),
-    no2: air('nitrogen_dioxide', t),
-  }));
-
-  return {
-    city,
-    source: 'live',
-    fetchedAt,
-    dayStart: Date.parse(`${f.time[0]}Z`) - f.utcOffsetSec * 1000,
-    utcOffsetSec: f.utcOffsetSec,
-    timezone: f.timezone,
-    hours,
-    airMissing: hours.every((x) => x.aqi === null && x.pm25 === null),
-  };
+    aqi: null, pm25: null, pm10: null, o3: null, no2: null,
+  })), dayStart, tryAir(airRaw));
+  return { city, source: 'live', provider: 'open-meteo', fetchedAt, dayStart, utcOffsetSec: f.utcOffsetSec, timezone: f.timezone, hours, airMissing: hours.every((x) => x.aqi === null && x.pm25 === null) };
 }
 
-async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
+export async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
   const timeout = AbortSignal.timeout(12_000);
   const res = await fetch(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
-  if (!res.ok) throw new ApiError(`HTTP ${res.status}`);
+  if (!res.ok) throw new ApiError(`HTTP ${res.status}`, res.status);
   return res.json();
-}
-
-/** Air quality is allowed to fail alone: a forecast without air is still useful, and says so. */
-export async function fetchCity(city: City, signal?: AbortSignal): Promise<CityWeather> {
-  const [forecast, air] = await Promise.allSettled([getJson(forecastUrl(city), signal), getJson(airUrl(city), signal)]);
-  if (forecast.status === 'rejected') throw forecast.reason;
-  return normalise(city, forecast.value, air.status === 'fulfilled' ? air.value : null, Date.now());
 }
 
 export function parsePlaces(raw: unknown): City[] {

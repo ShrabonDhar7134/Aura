@@ -52,7 +52,7 @@ function rain({ w, h }: Ctx, x: Hour): Part {
   if (x.rain === null && x.rainChance === null) return gone;
   const next = w.hours.slice(h, h + 24), wet = next.filter((y) => (y.rain ?? 0) >= 0.2);
   return {
-    value: `${Math.round(x.rainChance ?? 0)}%`, note: wet.length ? `Chance of rain at ${clockHour(h)}. ${Math.round(wet.reduce((s, y) => s + (y.rain ?? 0), 0) * 10) / 10} mm over the next day.` : `Chance of rain at ${clockHour(h)}. Dry for the next day.`,
+    value: x.rainChance === null ? `${x.rain} mm` : `${Math.round(x.rainChance)}%`, note: wet.length ? `${x.rainChance === null ? 'Rain' : 'Chance of rain'} at ${clockHour(h)}. ${Math.round(wet.reduce((s, y) => s + (y.rain ?? 0), 0) * 10) / 10} mm over the next day.` : `Chance of rain at ${clockHour(h)}. Dry for the next day.`,
     play: (x.rain ?? 0) > 0.15 ? 'Move the umbrella.' : 'Tap for pretend rain.', art: <Brolly mm={x.rain ?? 0} />,
   };
 }

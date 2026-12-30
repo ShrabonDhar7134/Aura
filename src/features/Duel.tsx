@@ -5,7 +5,7 @@ import { Sheet } from '../components/Sheet';
 import { DEMOS, demoWeather, SAMPLES } from '../data/demos';
 import { readCache, writeCache } from '../data/cache';
 import { KNOWN_CITIES } from '../data/cities';
-import { fetchCity } from '../data/openMeteo';
+import { fetchCity } from '../data/forecast';
 import type { City, CityWeather } from '../data/types';
 import { clockHour, deg, PROFILES, rank, rulesFor, scoreAll, speed, windows } from '../engine';
 import { useCalm } from '../store/hooks';

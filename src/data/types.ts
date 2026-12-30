@@ -45,6 +45,10 @@ export type Source = 'live' | 'cache' | 'demo';
 export interface CityWeather {
   city: City;
   source: Source;
+  /** Who made the forecast shown. */
+  provider?: 'open-meteo' | 'met-norway';
+  /** How far a second, independent forecast differs over the next hours. Absent when only one answered. */
+  check?: { hours: number; tempGap: number; rainSplit: number };
   demoId?: string;
   /** Epoch ms when the data was fetched. */
   fetchedAt: number;

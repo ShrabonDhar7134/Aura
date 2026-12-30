@@ -3,7 +3,8 @@ import { persist } from 'zustand/middleware';
 import { readCache, writeCache } from '../data/cache';
 import { CHENNAI } from '../data/cities';
 import { demoWeather } from '../data/demos';
-import { ApiError, fetchCity } from '../data/openMeteo';
+import { crossCheck, fetchCity } from '../data/forecast';
+import { ApiError } from '../data/openMeteo';
 import { applySim, NO_SIM } from '../data/sim';
 import type { FindId } from '../data/finds';
 import type { City, CityWeather, LoadError, Sim } from '../data/types';
@@ -109,6 +110,10 @@ export const useStore = create<Store>()(
             if (ctl.signal.aborted) return;
             writeCache(w);
             show(w, { refreshing: false });
+            // The second opinion arrives when it can and never holds up the answer.
+            const check = await crossCheck(w, ctl.signal);
+            const { base } = get();
+            if (check && !ctl.signal.aborted && base === w) { const both = { ...w, check }; writeCache(both); show(both); }
           } catch (e) {
             if (ctl.signal.aborted) return;
             const error: LoadError = !navigator.onLine ? 'offline' : e instanceof ApiError ? 'api' : 'offline';

@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readCache, rebase, writeCache } from '../src/data/cache';
 import { CHENNAI, searchKnown } from '../src/data/cities';
 import { demoWeather } from '../src/data/demos';
-import { AIR_VARS, airUrl, ApiError, fetchCity, FORECAST_VARS, forecastUrl, normalise, parsePlaces } from '../src/data/openMeteo';
+import { agreement, crossCheck, fetchCity, resetRest } from '../src/data/forecast';
+import { cloudedUv, compare, metHours, normaliseMet, parseMet } from '../src/data/metNorway';
+import { AIR_VARS, airUrl, ApiError, FORECAST_VARS, forecastUrl, normalise, parsePlaces, tryAir } from '../src/data/openMeteo';
 
 /** FIXTURE: hand-built in the documented Open-Meteo shape. It is not a recorded live response. */
 const block = (vars: readonly string[], n = 72) => ({
@@ -44,6 +47,51 @@ describe('Open-Meteo client', () => {
     await expect(fetchCity(CHENNAI)).rejects.toThrow('503');
   });
   afterEach(() => vi.unstubAllGlobals());
+});
+
+/** RECORDED: real answers for Chennai, saved on 30 December 2026 from MET Norway and Open-Meteo's air service. */
+const load = (n: string): unknown => JSON.parse(readFileSync(new URL(`./fixtures/chennai-${n}.json`, import.meta.url), 'utf8'));
+const met = load('met'), air = load('air');
+const noon = Date.parse('2026-12-30T08:10:00Z');
+
+describe('recorded real forecast', () => {
+  const w = normaliseMet(CHENNAI, met, tryAir(air), 19800, 'Asia/Kolkata', noon);
+  it('lines up with the city clock, half an hour off UTC', () => {
+    expect(new Date(w.dayStart).toISOString()).toBe('2026-12-29T18:30:00.000Z');
+    const s = parseMet(met), a = s[0]!, b = s[1]!;
+    // 14:00 in Chennai is 08:30 UTC, halfway between the first two readings.
+    expect(w.hours[14]!.temp).toBeCloseTo((a.temp! + b.temp!) / 2, 5);
+    expect(w.hours[12]!.temp).toBeNull();
+    expect(w.hours[20]!.aqi).toBeGreaterThan(0);
+    expect(w.hours[20]!.gust).toBeNull();
+  });
+  it('keeps every value believable', () => {
+    for (const x of w.hours) { if (x.temp !== null) { expect(x.temp).toBeGreaterThan(15); expect(x.temp).toBeLessThan(40); } if (x.uv !== null) expect(x.uv).toBeLessThan(13); if (x.wind !== null) expect(x.wind).toBeLessThan(80); }
+    expect(w.hours[23]!.uv).toBeLessThan(0.1);
+    expect(cloudedUv(8, 100)).toBeCloseTo(2); expect(cloudedUv(8, 0)).toBe(8); expect(cloudedUv(null, 50)).toBeNull();
+  });
+  it('shares rain by overlap and never loses any', () => {
+    const step = (i: number, rain: number) => ({ ...parseMet(met)[0]!, ms: i * 3_600_000, rain }), steps = [step(0, 0), step(1, 4), step(2, 0), step(3, 0)];
+    expect(metHours(steps, 1_800_000, 2).map((x) => x.rain)).toEqual([2, 2]);
+    expect(metHours(steps, 0, 3).map((x) => x.rain)).toEqual([0, 4, 0]);
+  });
+  it('takes over when Open-Meteo is out of requests, and then leaves it alone', async () => {
+    const asked: string[] = [];
+    vi.useFakeTimers({ now: noon });
+    vi.stubGlobal('fetch', async (u: string) => { asked.push(u); return u.includes('met.no') ? Response.json(met) : u.includes('air-quality') ? Response.json(air) : new Response('', { status: 429 }); });
+    expect((await fetchCity(CHENNAI)).provider).toBe('met-norway');
+    await fetchCity(CHENNAI);
+    expect(asked.filter((u) => u.includes('//api.open-meteo'))).toHaveLength(1);
+    resetRest(); vi.useRealTimers(); vi.unstubAllGlobals();
+  });
+  it('compares two forecasts in plain words', async () => {
+    const warm = w.hours.map((x) => ({ ...x, temp: x.temp === null ? null : x.temp + 4, rain: x.h === 20 ? 3 : x.rain }));
+    const c = compare(w.hours, warm, 14)!;
+    expect(c).toMatchObject({ hours: 12, tempGap: 4, rainSplit: 1 });
+    expect(agreement(c)).toBe('Two independent forecasts give temperatures about 4° apart, and disagree about rain in 1 of 12 hours.');
+    expect(agreement(compare(w.hours, w.hours, 14)!)).toBe('Two independent forecasts agree for the next 12 hours.');
+    expect(await crossCheck(w)).toBeNull();
+  });
 });
 
 describe('cache', () => {

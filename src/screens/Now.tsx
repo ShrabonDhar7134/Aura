@@ -1,6 +1,7 @@
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { agreement } from '../data/forecast';
 import { Headline } from '../components/Headline';
 import { Icon } from '../components/Icon';
 import { Module } from '../components/modules/Modules';
@@ -135,10 +136,18 @@ export function Trouble() {
   );
 }
 
+/** Where the numbers on screen came from, in one line. */
+function Origin() {
+  const w = useStore((s) => s.base);
+  if (!w || w.source === 'demo') return null;
+  return <p><b>{w.provider === 'met-norway' ? 'This forecast is from MET Norway. It has no gusts or visibility for this area.' : 'This forecast is from Open-Meteo.'}</b>{w.check && ` ${agreement(w.check)}`}</p>;
+}
+
 export function Credits() {
   return (
     <footer className={css.credits}>
-      <p>Weather by <a href="https://open-meteo.com/">Open-Meteo</a>. Air quality estimates from <a href="https://atmosphere.copernicus.eu/">CAMS</a>. AURA uses the US AQI, not India's national AQI.</p>
+      <Origin />
+      <p>Forecasts by <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://api.met.no/">MET Norway</a>. Air quality estimates from <a href="https://atmosphere.copernicus.eu/">CAMS</a>. AURA uses the US AQI, not India's national AQI.</p>
       <p>AURA is an independent student concept. It gives general information, not medical or safety advice. For official forecasts and warnings, visit <a href="https://mausam.imd.gov.in">mausam.imd.gov.in</a>.</p>
     </footer>
   );

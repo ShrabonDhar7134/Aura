@@ -47,7 +47,7 @@ export function reasonFor(id: FactorId, w: CityWeather, at: number, u: Units): R
       const wet = (x.rain ?? 0) >= 0.2;
       const next = w.hours.slice(h + 1, h + 13).find((y) => (y.rain ?? 0) >= 0.2 !== wet);
       return {
-        id, label: wet ? `Rain ${x.rain} mm` : `Rain chance ${Math.round(x.rainChance ?? 0)}%`,
+        id, label: wet ? `Rain ${x.rain} mm` : x.rainChance === null ? 'Dry' : `Rain chance ${Math.round(x.rainChance)}%`,
         explain: `${wet ? `About ${x.rain} mm expected in the hour from ${t}.` : `Dry in the hour from ${t}.`}${next ? ` ${wet ? 'It should ease' : 'Rain may arrive'} around ${clockHour(next.h)}.` : ` Little change in the next 12 hours.`}`,
       };
     }

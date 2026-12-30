@@ -73,7 +73,7 @@ export default function MyAura() {
       <Layer n={6} id="sources" label="Sources and limits">
         <h2>Where this comes from, and what it cannot do</h2>
         <ul className={css.limits}>
-          <li><b>Weather</b> is from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), refreshed every 30 minutes while you use AURA.</li>
+          <li><b>Weather</b> is from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), refreshed every 30 minutes while you use AURA. <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0) checks it, and takes over if it fails.</li>
           <li><b>Air quality</b> is modelled by <a href="https://atmosphere.copernicus.eu/">CAMS</a> and served by Open-Meteo. Outside Europe one value covers an area about 45 km wide, updated every three hours. A busy road near you can be much worse.</li>
           <li><b>The scale</b> is the US AQI, not India's national AQI.</li>
           <li><b>Scores</b> are design assumptions, not science. They compare hours with each other and are not a medical or safety judgement. If you have asthma, follow your own care plan.</li>
