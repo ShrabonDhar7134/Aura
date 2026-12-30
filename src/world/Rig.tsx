@@ -17,11 +17,11 @@ interface Shot { pos: V3; look: V3; fov: number; /** Shifts the picture sideways
 /** [phone, wide] */
 const SHOTS: Record<Exclude<Scene, 'globe'>, [Shot, Shot]> = {
   now: [{ pos: [-5, 7, 64], look: [1.5, 7.6, 0], fov: 32 }, { pos: [-7, 9, 60], look: [0, 7.4, 0], fov: 32, shift: -0.1 }],
-  timeline: [{ pos: [44, 11, 52], look: [1, 7.6, 0], fov: 32, lift: 0.37 }, { pos: [50, 12, 30], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
+  timeline: [{ pos: [57, 14, 68], look: [1, 7.6, 0], fov: 32, lift: 0.35 }, { pos: [50, 12, 30], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
   breathe: [{ pos: [4, 5.4, 21], look: [2, 7.6, -10], fov: 44 }, { pos: [4, 5.4, 21], look: [2, 7.4, -10], fov: 42 }],
-  move: [{ pos: [-16, 5, 46], look: [2, 7, 0], fov: 32, lift: 0.37 }, { pos: [-20, 5, 44], look: [2, 7, 0], fov: 32, shift: -0.12, lift: 0.34 }],
-  alerts: [{ pos: [30, 15, 58], look: [0, 7.6, 0], fov: 32, lift: 0.37 }, { pos: [28, 15, 52], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
-  aura: [{ pos: [-26, 9, 60], look: [0, 7.6, 0], fov: 32, lift: 0.37 }, { pos: [-26, 10, 54], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
+  move: [{ pos: [-23, 7, 66], look: [2, 7, 0], fov: 32, lift: 0.35 }, { pos: [-20, 5, 44], look: [2, 7, 0], fov: 32, shift: -0.12, lift: 0.34 }],
+  alerts: [{ pos: [38, 19, 74], look: [0, 7.6, 0], fov: 32, lift: 0.35 }, { pos: [28, 15, 52], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
+  aura: [{ pos: [-33, 11, 76], look: [0, 7.6, 0], fov: 32, lift: 0.35 }, { pos: [-26, 10, 54], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
   duel: [{ pos: [0, 7, 58], look: [0.5, 7.6, 0], fov: 32, lift: 0.24 }, { pos: [0, 9, 60], look: [0, 7.4, 0], fov: 32, lift: 0.3 }],
 };
 const PALE = toLab('#ffffff');
@@ -135,7 +135,7 @@ export function Rig() {
     const vx = shot.pos[0], vy = shot.pos[1] - drop * 9, vz = shot.pos[2] + drop * 6;
     c.pos.x += (vx - c.pos.x) * r; c.pos.y += (vy - c.pos.y) * r; c.pos.z += (vz - c.pos.z) * r;
     c.look.x += (shot.look[0] - c.look.x) * r; c.look.y += (shot.look[1] - drop * 6 - c.look.y) * r; c.look.z += (shot.look[2] - c.look.z) * r;
-    c.fov += (shot.fov - c.fov) * r; c.shift += ((shot.shift ?? 0) - c.shift) * r; c.lift += ((shot.lift ?? 0) - c.lift) * r;
+    c.fov += (shot.fov - c.fov) * r; c.shift += ((shot.shift ?? 0) - c.shift) * r; c.lift = stage.lift ?? c.lift + ((shot.lift ?? 0) - c.lift) * r;
     // Parallax stays under two degrees.
     c.px += ((calm || paused ? 0 : stage.px) - c.px) * ease(2.5); c.py += ((calm || paused ? 0 : stage.py) - c.py) * ease(2.5);
     const m = c.mix, rise = m * m * (3 - 2 * m);
@@ -185,7 +185,7 @@ export function Rig() {
     const up = (e: Env, i: 0 | 1) => {
       const p = U.uSunP.value[i]!;
       if (i === 0 && stage.sun) p.set(stage.sun.x, 1 - stage.sun.y);
-      else { const h = (i ? duel.h() : clock.h) % 24; p.set(0.08 + (0.84 * h) / 24, Math.min(0.77, U.uHorizon.value + 0.04 + 0.3 * Math.sin(Math.max(-0.4, (e.altitude * Math.PI) / 180)))); }
+      else { const h = (i ? duel.h() : clock.h) % 24; p.set(stage.split === null ? 0.42 + (0.5 * h) / 24 : 0.06 + i * 0.5 + (0.38 * h) / 24, Math.min(0.77, U.uHorizon.value + 0.04 + 0.3 * Math.sin(Math.max(-0.4, (e.altitude * Math.PI) / 180)))); }
       U.uSunOn.value[i] = smooth(-3, 0.5, e.altitude) * (1 - rise);
     };
     up(env.a, 0);
@@ -194,7 +194,7 @@ export function Rig() {
     const mo = getMoonIllumination(new Date(useStore.getState().weather?.dayStart ?? Date.now()));
     U.uMoon.value.set(portrait ? 0.8 : 0.72, portrait ? 0.52 : 0.72, (mo.waxing ? -1 : 1) * mo.fraction * 0.05, mo.fraction > 0.97 ? 0 : 1);
     if (mo.fraction < 0.06) U.uMoon.value.y = -2;
-    U.uRainbow.value += ((env.a.rain > 0.2 && env.a.cloud <= 0.9 && env.a.altitude > 1 && env.a.altitude < 40 ? 1 : 0) - U.uRainbow.value) * ease(1.2);
+    U.uRainbow.value += ((env.a.rain > 0.2 && env.a.rain < 4 && env.a.cloud <= 0.9 && env.a.altitude > 1 && env.a.altitude < 40 ? 1 : 0) - U.uRainbow.value) * ease(1.2);
     if (shooting.t > 0) { shooting.t = Math.max(0, shooting.t - dt * 1.1); U.uStar.value.set(shooting.x, shooting.y, 0, shooting.t); } else U.uStar.value.w = 0;
 
     const share = stage.motes ?? smooth(0, 200, c.soft[0].pm);

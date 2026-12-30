@@ -3,7 +3,7 @@
 .tag { font-weight: 600; min-height: 26px; }
 .was { min-height: 3em; max-width: 52ch; }
 .moods { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 6px 0 16px; }
-.mood { min-height: 46px; font-weight: 600; background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 9px) / 100% 2px no-repeat; }
+.mood { min-height: 46px; min-width: 44px; font-weight: 600; background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 9px) / 100% 2px no-repeat; }
 .mood[aria-pressed='true'] { background-image: linear-gradient(var(--accent), var(--accent)); background-size: 100% 6px; }
 .mood:disabled { opacity: 0.55; cursor: default; }
 .dials { display: grid; gap: 4px 48px; }

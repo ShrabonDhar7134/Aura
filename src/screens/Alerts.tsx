@@ -51,7 +51,7 @@ function Notice({ a, now }: { a: Alert; now: number }) {
       <div className={css.fuse} aria-hidden="true">
         <span style={{ left: pct(a.from), right: `calc(100% - ${pct(a.to)})` }} /><b style={{ left: pct(a.peakAt + 0.5) }} />{here && <em style={{ left: pct(now) }} />}
       </div>
-      <div className={css.foot}><span>{span(a.from, a.to)}</span><button className="link" onClick={() => { jumpTo(a.peakAt + 0.5); void go('/'); }} aria-label={`See ${a.title.toLowerCase()} at ${clockHour(a.peakAt)}`}>See {clockHour(a.peakAt)}</button></div>
+      <div className={css.foot}><span>{span(a.from, a.to)}</span><button className="link" onClick={() => { jumpTo(a.peakAt + 0.5); void go('/'); }} >See {clockHour(a.peakAt)}<span className="sr">, {a.title}</span></button></div>
     </li>
   );
 }

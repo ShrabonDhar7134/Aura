@@ -6,7 +6,9 @@ import css from './Headline.module.css';
  * Line breaks are measured once at the widest setting, so the letters can change shape
  * without a single word jumping to another line.
  */
-export function Headline({ text, as: Tag = 'h1', size = 'big', lines: reserve = 3, focusId }: { text: string; as?: 'h1' | 'h2' | 'p'; size?: 'big' | 'mid'; lines?: number; focusId?: string }) {
+export function Headline({ text: raw, as: Tag = 'h1', size = 'big', lines: reserve = 3, focusId }: { text: string; as?: 'h1' | 'h2' | 'p'; size?: 'big' | 'mid'; lines?: number; focusId?: string }) {
+  // "1 PM" never splits across lines.
+  const text = raw.replace(/(\d) ([AP]M)/g, '$1\u00a0$2');
   const ghost = useRef<HTMLSpanElement>(null);
   const [lines, setLines] = useState<string[]>([text]);
 

@@ -16,6 +16,8 @@ export const stage = {
   motes: null as number | null,
   /** Duel divider, 0 to 1 across the screen. */
   split: null as number | null,
+  /** Overrides how far the picture is raised, share of height. */
+  lift: null as number | null,
   /** Globe spin from dragging, radians. */
   spin: { x: 0, y: 0, vx: 0, vy: 0 },
   pins: [] as { lat: number; lon: number; on: boolean }[],

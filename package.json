@@ -44,5 +44,10 @@
     "vitest": "^5.1.2",
     "workbox-window": "^7.4.1",
     "world-atlas": "^2.0.2"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0",
+    "glob": "^15.0.20",
+    "minimatch@>=7": "^11.0.31"
   }
 }

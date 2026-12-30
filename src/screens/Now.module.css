@@ -4,7 +4,7 @@
 .arc { position: relative; flex: 1; min-height: 190px; margin-top: 18px; }
 .because { position: relative; margin-top: 10px; }
 .because ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.chip { min-height: 44px; font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 9px) / 100% 2px no-repeat; transition: background-size var(--quick), transform var(--quick); }
+.chip { min-height: 44px; min-width: 44px; font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 9px) / 100% 2px no-repeat; transition: background-size var(--quick), transform var(--quick); }
 .chip:hover { background-size: 100% 4px; }
 .chip:active { transform: translateY(1px); }
 .chip[aria-expanded='true'] { background-size: 100% 6px; }

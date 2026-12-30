@@ -92,7 +92,7 @@ export function App() {
             </Routes>
           </Suspense>
         </main>
-        <Dock hideTime={pathname === '/' && hero} />
+        <Dock hideTime={(pathname === '/' && hero) || pathname === '/timeline'} />
         <CommandMenu />
         <MoreSheet />
         <Welcome />

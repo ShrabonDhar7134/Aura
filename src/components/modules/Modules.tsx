@@ -229,7 +229,7 @@ function packing({ w, h, u }: Ctx): Part {
   const items = pack(w, h, u), take = items.filter((i) => i.need);
   return {
     value: take.length ? take.map((i) => i.name).join(', ') : 'Nothing special', note: take.length ? 'For the 12 hours from the time shown.' : 'The next 12 hours ask for no extras.',
-    art: <ul className={css.pack}>{items.map((i) => <li key={i.id} data-need={i.need || undefined}><PackArt id={i.id} /><b>{i.name}</b><span>{i.why}</span></li>)}</ul>,
+    art: <ul className={css.pack} tabIndex={0} aria-label="Things to carry">{items.map((i) => <li key={i.id} data-need={i.need || undefined}><PackArt id={i.id} /><b>{i.name}</b><span>{i.why}</span></li>)}</ul>,
   };
 }
 

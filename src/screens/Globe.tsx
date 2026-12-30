@@ -43,7 +43,7 @@ export default function Globe() {
   };
   return (
     <div className={css.globe}>
-      <div className={css.say}><Headline text={flying ? `Flying to ${flying.name}.` : `You are in ${here.name}.`} focusId="title" size="mid" lines={2} /><p className={css.hint}>Drag the Earth to spin it. The bright half is in daylight right now.</p></div>
+      <div className={css.say}><Headline text={flying ? `Flying to ${flying.name}.` : `You are in ${here.name}.`} focusId="title" size="mid" lines={2} /><p className={css.hint}>Drag the Earth to spin it. The bright half has daylight at this hour.</p></div>
       <div className={css.panel} data-solid>
         <CityPicker label="Go to a city" list={list} onPick={fly} action={SHOWCASE_BUILD ? undefined : (c) => { const on = saved.some((x) => x.id === c.id); return <button className={css.pin} aria-pressed={on} onClick={() => toggleSaved(c)} aria-label={on ? `Remove ${c.name} from saved cities` : `Save ${c.name}`}><Icon name={on ? 'close' : 'plus'} size={20} /></button>; }} />
         {!saved.length && !SHOWCASE_BUILD && <p className={css.none}>No saved cities. Search, then press plus to keep one here.</p>}

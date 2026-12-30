@@ -72,7 +72,7 @@ export default function Move() {
               </div>
               <div className={css.acts}>
                 <button className="btn quiet" onClick={() => { jumpTo(w.start + 0.5); scrollTo({ top: 0, behavior: 'smooth' }); }}>See it</button>
-                <button className="btn quiet" onClick={() => plan(w)} aria-label={`Add ${clockHour(w.start)} to calendar`}><Icon name={saved === w.start ? 'check' : 'calendar'} size={18} />{saved === w.start ? 'Saved' : 'Plan it'}</button>
+                <button className="btn quiet" onClick={() => plan(w)}><Icon name={saved === w.start ? 'check' : 'calendar'} size={18} />{saved === w.start ? 'Saved' : 'Plan it'}<span className="sr"> at {clockHour(w.start)}, calendar file</span></button>
               </div>
             </li>
           ))}

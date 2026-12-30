@@ -76,7 +76,7 @@ export default function Timeline() {
   );
 }
 
-const H = 270, MID = 128;
+const MID = 128;
 /**
  * The ribbon. Thickness is how well the hour suits you, colour is that hour's sky, and height follows the sun.
  * Around the chosen time it swells like a lens, so one finger can read a single hour on a small phone.
@@ -111,7 +111,7 @@ function Ribbon({ day, scored, best, worst }: { day: number; scored: Scored[]; b
   useEffect(() => {
     if (!W) return;
     let raf = 0;
-    const pad = 20, span24 = W - pad * 2;
+    const big = W > 900 ? 1.3 : 1, pad = 20, span24 = W - pad * 2;
     const draw = () => {
       const f = clock.h - day * 24, k = lens.current;
       // Lens: hours near the finger take more room, the others give it up.
@@ -119,8 +119,8 @@ function Ribbon({ day, scored, best, worst }: { day: number; scored: Scored[]; b
       const [a, z] = [warp(0), warp(24)];
       const X = (h: number) => pad + ((warp(h) - a) / (z - a)) * span24;
       const val = (h: number) => { const i = Math.min(23.999, Math.max(0, h - 0.5)), j = Math.floor(i); const p = data.s[j], q = data.s[j + 1]; return p === null || p === undefined ? 0 : p + ((q ?? p) - p) * (i - j); };
-      const Y = (h: number) => MID - 34 * Math.sin((data.alt[Math.min(96, Math.max(0, Math.round(h * 4)))]! * Math.PI) / 180);
-      const T = (h: number) => 5 + (val(h) / 100) * 46 * (1 + k * 0.32 * Math.exp(-(((h - f) / 1.3) ** 2)));
+      const Y = (h: number) => MID - 34 * big * Math.sin((data.alt[Math.min(96, Math.max(0, Math.round(h * 4)))]! * Math.PI) / 180);
+      const T = (h: number) => 5 + (val(h) / 100) * 46 * big * (1 + k * 0.32 * Math.exp(-(((h - f) / 1.3) ** 2)));
       let up = '', lo = '';
       for (let i = 0; i <= 96; i++) { const h = i / 4, x = X(h).toFixed(1), y = Y(h), t = T(h); up += `${i ? 'L' : 'M'}${x} ${(y - t).toFixed(1)}`; lo = `L${x} ${(y + t).toFixed(1)}${lo}`; }
       body.current?.setAttribute('d', `${up}${lo}Z`);
@@ -151,10 +151,10 @@ function Ribbon({ day, scored, best, worst }: { day: number; scored: Scored[]; b
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hold(true); seek(e.clientX); }} onPointerMove={(e) => { if (drag.current) seek(e.clientX); }}
       onPointerUp={() => hold(false)} onPointerCancel={() => hold(false)}
     >
-      <svg width="100%" height={H} aria-hidden="true">
+      <svg width="100%" height={270} aria-hidden="true">
         <defs><linearGradient ref={grad} id="rib" gradientUnits="userSpaceOnUse" x1="0" x2={W || 1} y1="0" y2="0">{data.col.map((c, i) => <stop key={i} stopColor={c} />)}</linearGradient></defs>
         <path ref={body} fill="url(#rib)" stroke="var(--ink)" strokeWidth="1.5" strokeLinejoin="round" />
-        <g ref={ticks}>{[0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => <text key={h} data-h={h} y={H - 4} textAnchor={h === 0 ? 'start' : h === 24 ? 'end' : 'middle'}>{h === 24 ? '12' : (h + 11) % 12 + 1}</text>)}</g>
+        <g ref={ticks}>{[0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => <text key={h} data-h={h} y={266} textAnchor={h === 0 ? 'start' : h === 24 ? 'end' : 'middle'}>{h === 24 ? '12' : (h + 11) % 12 + 1}</text>)}</g>
       </svg>
       <div ref={marks} className={css.flags} aria-hidden="true">{flags.map(([n, h, t, dir]) => <span key={n} data-h={h! - day * 24} data-dir={dir}><b>{n}</b>{t}</span>)}</div>
       <div ref={head} className={css.head}>

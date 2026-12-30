@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Layer } from '../components/Ground';
 import { Headline } from '../components/Headline';
 import { isSim, NO_SIM } from '../data/sim';
@@ -7,6 +7,7 @@ import { advise, clockHour } from '../engine';
 import { useAdvice } from '../store/hooks';
 import { useStore } from '../store/store';
 import { setTime } from '../store/time';
+import { stage, wake } from '../world/stage';
 import css from './WhatIfLab.module.css';
 
 const DIALS: { k: keyof Sim; name: string; min: number; max: number; step: number; show: (v: number, f: boolean) => string }[] = [
@@ -31,11 +32,25 @@ export function WhatIfLab() {
   const on = isSim(sim);
   // Leaving the lab puts the real forecast back.
   useEffect(() => () => { if (isSim(useStore.getState().sim)) useStore.getState().setSim(NO_SIM); }, []);
+  // The city rides along with this opening, so the view always sits inside it.
+  const gap = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const read = () => {
+      const r = gap.current?.getBoundingClientRect();
+      const seen = !!r && r.bottom > 0 && r.top < innerHeight;
+      stage.lift = seen ? Math.max(-0.2, 0.76 - r.bottom / innerHeight) : null;
+      if (seen) wake(300);
+    };
+    read();
+    addEventListener('scroll', read, { passive: true });
+    addEventListener('resize', read);
+    return () => { removeEventListener('scroll', read); removeEventListener('resize', read); stage.lift = null; };
+  }, [!base, !after]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!base || !after) return null;
   const before = on ? advise({ weather: base, profile, sens, trip, now, ...(!live && { at: hour }) }) : null;
   return (
     <>
-      <section id="lab" tabIndex={-1} className={css.gap} aria-label="What If Lab">
+      <section ref={gap} id="lab" tabIndex={-1} className={css.gap} aria-label="What If Lab">
         <p className={on ? 'tag' : css.tag}>{on ? 'Simulation, not the forecast' : 'What If Lab'}</p>
         <Headline as="h2" size="mid" lines={3} text={on ? after.text : 'What if the weather changed?'} />
       </section>

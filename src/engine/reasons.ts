@@ -1,6 +1,6 @@
 import type { CityWeather, Hour } from '../data/types';
 import { aqiBand } from './aqi';
-import { dayLight, lightSpells } from './light';
+import { dayLight, lightSpells, sunAt } from './light';
 import { HEAT, UV, type FactorId } from './profiles.config';
 import { clockHour, clockMinute, dayName } from './time';
 import { compass, deg, km, speed, type Units } from './units';
@@ -58,6 +58,8 @@ export function reasonFor(id: FactorId, w: CityWeather, at: number, u: Units): R
       const s = lightSpells(w).find((y) => y.to > at);
       if (!s) return { id, label: 'No golden hour', explain: 'The sun does not rise or set here in the days AURA can see.' };
       const L = dayLight(w, Math.floor(h / 24));
+      // Far from any special light, darkness itself is the reason.
+      if (sunAt(w, h + 0.5).altitude < -6 && s.from - at > 1.5) return { id, label: 'Dark out', explain: `The sun is well below the horizon at ${t}. First light is around ${clockMinute(s.from)}.` };
       const name = s.name === 'golden' ? 'Golden hour' : 'Blue hour';
       return { id, label: `${name} ${clockMinute(s.from)}`, explain: `${name} runs from ${clockMinute(s.from)} to ${clockMinute(s.to)} ${dayName(s.from, at)}.${L.sunset === null ? '' : ` Sunset is at ${clockMinute(L.sunset)}.`} Cloud is ${x.cloud === null ? 'unknown' : `${Math.round(x.cloud)}%`}.` };
     }

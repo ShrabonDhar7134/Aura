@@ -73,7 +73,9 @@ export function CommandMenu() {
       ...(weather?.source === 'demo' && !SHOWCASE_BUILD ? [{ id: 'leave', group: 'Demo scenarios', name: 'Leave the demo', hint: 'Back to the live forecast', icon: 'close', run: leaveDemo } satisfies Cmd] : []),
     ];
     const f = q.trim().toLowerCase();
-    const found = f ? all.filter((c) => `${c.name} ${c.hint ?? ''} ${c.words ?? ''} ${c.group}`.toLowerCase().includes(f)) : all;
+    // Names beat hints: "what if" means the lab, not a screen that mentions it.
+    const rank = (c: Cmd) => (c.name.toLowerCase().includes(f) ? 0 : 1);
+    const found = f ? all.filter((c) => `${c.name} ${c.hint ?? ''} ${c.words ?? ''} ${c.group}`.toLowerCase().includes(f)).sort((a, b) => rank(a) - rank(b)) : all;
     const places = (SHOWCASE_BUILD ? (f ? cities.filter((c) => SAMPLES.some((s) => s.city!.id === c.id)) : []) : f ? cities : saved).map(city);
     return [...places, ...found];
   }, [q, cities, saved, weather, paused, sound, go, loadDemo, leaveDemo, set]);

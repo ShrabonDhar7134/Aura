@@ -27,9 +27,10 @@ export function TopBar() {
   const st = useStatus();
   return (
     <header className={css.bar} data-plate={useLocation().pathname === '/globe/duel' || undefined}>
-      <button className={css.city} onClick={() => set({ panel: 'command' })} aria-label={`${(weather?.city ?? city).name}. ${st.text}. Change city`}>
+      <button className={css.city} onClick={() => set({ panel: 'command' })}>
         <b>{(weather?.city ?? city).name}</b>
         <span className={st.tag ? 'tag' : css.status}>{st.text}</span>
+        <span className="sr">Change city</span>
       </button>
       <div className={css.tools}>
         {!calm && <button className={css.tool} onClick={() => set({ paused: !paused })} aria-pressed={paused} aria-label={paused ? 'Let the sky move' : 'Hold the sky still'} title={paused ? 'Let the sky move' : 'Hold the sky still'}><Icon name={paused ? 'play' : 'pause'} /></button>}

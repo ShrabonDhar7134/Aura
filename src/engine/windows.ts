@@ -30,7 +30,7 @@ export function rank(ws: Window[], count = Infinity, apart = false): Window[] {
   const out: Window[] = [];
   for (const w of [...ws].sort((a, b) => b.score - a.score || a.start - b.start)) {
     if (out.length >= count) break;
-    if (!apart || out.every((o) => Math.abs(o.start - w.start) >= Math.max(2, Math.ceil(w.end - w.start)))) out.push(w);
+    if (!apart || out.every((o) => Math.abs(o.start - w.start) >= Math.max(3, Math.ceil(w.end - w.start)))) out.push(w);
   }
   return out;
 }
