@@ -1,0 +1,6 @@
+.where { padding: 30px var(--gutter) 34px; background: var(--surface); border-top: 1px solid var(--line); min-height: 380px; }
+.where h2 { font-size: 2rem; margin-bottom: 8px; }
+.where ol { list-style: none; margin: 6px 0 22px; padding: 0; }
+.where li { display: grid; gap: 3px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.where li b { font-size: 1.125rem; } .where li span { color: var(--muted); }
+@media (min-width: 900px) { .where { min-height: 300px; } .where h2 { font-size: 2.75rem; } .where ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 36px; } .where li { align-content: start; border-bottom: 0; border-top: 4px solid var(--accent); } }

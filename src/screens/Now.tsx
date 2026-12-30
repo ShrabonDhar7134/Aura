@@ -9,9 +9,10 @@ import { SunArc } from '../components/SunArc';
 import { DEMOS } from '../data/demos';
 import { dayLight, PROFILES, reasonFor, type FactorId } from '../engine';
 import { Ask } from '../features/Ask';
+import { WhereTo } from '../features/WhereTo';
 import { FieldScene } from '../features/FieldScene';
 import { useAdvice, useCalm } from '../store/hooks';
-import { layoutFor, useStore } from '../store/store';
+import { layoutFor, SHOWCASE_BUILD, useStore } from '../store/store';
 import { goLive, jumpTo, pausePlay, play, playFromStart } from '../store/time';
 import { stage, wake } from '../world/stage';
 import css from './Now.module.css';
@@ -55,6 +56,7 @@ export default function Now({ onHero }: { onHero: (visible: boolean) => void }) 
         {weather && (
           <>
             <FieldScene />
+            {!SHOWCASE_BUILD && <WhereTo />}
             <ol className={css.strata} aria-label="Your weather, most important first">
               <AnimatePresence mode="popLayout" initial={false}>
                 {slots.map((s, i) => (
@@ -147,7 +149,7 @@ export function Credits() {
   return (
     <footer className={css.credits}>
       <Origin />
-      <p>Forecasts by <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://api.met.no/">MET Norway</a>. Air quality estimates from <a href="https://atmosphere.copernicus.eu/">CAMS</a>. AURA uses the US AQI, not India's national AQI.</p>
+      <p>Forecasts by <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://api.met.no/">MET Norway</a>. Air quality estimates from <a href="https://atmosphere.copernicus.eu/">CAMS</a>. Places and maps from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Earth from <a href="https://earthdata.nasa.gov/gibs">NASA</a>. AURA uses the US AQI, not India's national AQI.</p>
       <p>AURA is an independent student concept. It gives general information, not medical or safety advice. For official forecasts and warnings, visit <a href="https://mausam.imd.gov.in">mausam.imd.gov.in</a>.</p>
     </footer>
   );

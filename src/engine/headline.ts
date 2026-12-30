@@ -116,7 +116,7 @@ export function advise(input: AdviceInput): Advice & { scored: Scored[] } {
     if (g && start - now <= 5 && end - start <= 7) return say(`${cap(p.verb)} between ${nearHour(start, now)} and ${nearHour(end, now)}. ${THEN[g.id]}`, best.verdict, [g.id]);
     if (start - now <= 5) return say(`Good hours ahead. ${cap(p.verb)} from ${clockHour(start)}.`, best.verdict, []);
   }
-  if (Math.floor(start / 24) > Math.floor(now / 24) && start - now > 5) return say(`Not now. ${cap(p.verb)} at ${clockHour(start)} tomorrow.`, best.verdict, f ? [f.id] : []);
+  if (Math.floor(start / 24) > Math.floor(now / 24) && start - now > 5) return say(`Not now. ${cap(p.verb)} at ${clockHour(best.start)} tomorrow.`, best.verdict, f ? [f.id] : []);
   return say(`Wait until ${clockHour(start)}. ${!f ? 'Better then.' : f.cold ? 'It warms by then.' : EASES[f.id]}`, best.verdict, f ? [f.id] : []);
 }
 

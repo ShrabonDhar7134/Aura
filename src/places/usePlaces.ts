@@ -10,7 +10,7 @@ import { loadArea, type Area } from './tiles';
 export type Load<T> = { state: 'loading' | 'ready' | 'failed'; data: T | null };
 
 /** Runs a request again whenever its key changes, and never lets a late answer win. */
-function useLoad<T>(key: string | null, run: (s: AbortSignal) => Promise<T>): Load<T> & { again: () => void } {
+export function useLoad<T>(key: string | null, run: (s: AbortSignal) => Promise<T>): Load<T> & { again: () => void } {
   const [got, setGot] = useState<{ key: string; data: T | null } | null>(null), [n, setN] = useState(0);
   useEffect(() => {
     if (!key) return;
