@@ -14,24 +14,24 @@ import { NoWeather } from './NoWeather';
 import css from './Timeline.module.css';
 
 export default function Timeline() {
-  const { weather, hour, profile, units, playing, live } = useStore();
+  const { weather, hour, profile, units, playing, live, now } = useStore();
   const advice = useAdvice();
   const [table, setTable] = useState(false);
   const day = Math.floor(hour / 24);
   const p = PROFILES[profile];
-  const ws = useMemo(() => advice && rank(windows(advice.scored, p.duration, day * 24, day * 24 + 24, p.range)), [advice, day, p]);
+  const ws = useMemo(() => advice && rank(windows(advice.scored, p.duration, Math.max(Math.floor(now), day * 24), day * 24 + 24, p.range)), [advice, day, p, now]);
   if (!weather || !advice || !ws) return <NoWeather title="Timeline" />;
   const best = ws[0], worst = ws.at(-1);
   const here = advice.scored[hour]!;
   const when = ['Today', 'Tomorrow', 'The day after'][day]!;
-  const text = best ? `${when}, the best hour is ${clockHour(best.start)}.` : `${when} has too little data to rank.`;
+  const text = best ? `${when}, the best hour ${day ? 'is' : 'left is'} ${clockHour(best.start)}.` : day ? `${when} has too little data to rank.` : 'Today is nearly done. Try tomorrow.';
   return (
     <>
       <Sky><Headline text={text} focusId="title" size="mid" lines={2} /></Sky>
-      <Layer n={0} label="The day as a ribbon" wide>
+      <Layer n={0} label="The day as a ribbon">
         <div className={css.top}>
           <div role="group" aria-label="Day" className={css.days}>
-            {[0, 1, 2].filter((d) => weather.hours.length > d * 24 + 6).map((d) => <button key={d} aria-pressed={d === day} onClick={() => jumpTo(d * 24 + (hour % 24))}>{['Today', 'Tomorrow', 'Next'][d]}</button>)}
+            {[0, 1, 2].filter((d) => weather.hours.length > d * 24 + 6).map((d) => <button key={d} aria-pressed={d === day} onClick={() => jumpTo(d * 24 + (hour % 24))}>{['Today', 'Tomorrow', 'Day after'][d]}</button>)}
           </div>
           <button className={css.play} onClick={() => (playing ? pausePlay() : live ? playFromStart() : play())}><Icon name={playing ? 'pause' : 'play'} size={18} />{playing ? 'Pause' : 'Play'}</button>
         </div>

@@ -8,7 +8,7 @@ import css from './Headline.module.css';
  */
 export function Headline({ text: raw, as: Tag = 'h1', size = 'big', lines: reserve = 3, focusId }: { text: string; as?: 'h1' | 'h2' | 'p'; size?: 'big' | 'mid'; lines?: number; focusId?: string }) {
   // "1 PM" never splits across lines.
-  const text = raw.replace(/(\d) ([AP]M)/g, '$1\u00a0$2');
+  const text = raw.replace(/(\d) ([AP]M)/g, '$1\u00a0$2').replace(/US AQI (\d)/, 'US\u00a0AQI\u00a0$1');
   const ghost = useRef<HTMLSpanElement>(null);
   const [lines, setLines] = useState<string[]>([text]);
 

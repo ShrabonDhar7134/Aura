@@ -5,7 +5,7 @@ import { useStore, type Quality } from '../store/store';
 import { isCalm } from '../store/time';
 import { onEnv } from './env';
 import { Rig } from './Rig';
-import { activity, capture, onWake, wake, webgl } from './stage';
+import { activity, onWake, wake, webgl } from './stage';
 import css from './World.module.css';
 
 type Tier = 'low' | 'medium' | 'high';
@@ -46,10 +46,9 @@ function Pulse({ onTier }: { onTier: (step: -1 | 1) => void }) {
     const offs = [onWake(start), onEnv(() => wake(700)), useStore.subscribe((s, p) => { if (s.paused !== p.paused) wake(300); })];
     const vis = () => { if (!document.hidden) wake(500); };
     document.addEventListener('visibilitychange', vis);
-    capture.frame = () => { gl.render(scene, camera); return gl.domElement; };
     webgl.ready = true;
     wake(6000);
-    return () => { offs.forEach((f) => f()); document.removeEventListener('visibilitychange', vis); cancelAnimationFrame(raf); capture.frame = null; webgl.ready = false; };
+    return () => { offs.forEach((f) => f()); document.removeEventListener('visibilitychange', vis); cancelAnimationFrame(raf); webgl.ready = false; };
   }, [gl, scene, camera, invalidate, onTier]);
   return null;
 }

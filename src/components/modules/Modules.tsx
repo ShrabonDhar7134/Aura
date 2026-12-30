@@ -10,7 +10,7 @@ import { useStore } from '../../store/store';
 import css from './Modules.module.css';
 import { PackArt } from './PackArt';
 
-export interface Ctx { w: CityWeather; h: number; u: Units; size: Size }
+export interface Ctx { w: CityWeather; h: number; /** The exact moment while live; light changes within an hour. */ at?: number | undefined; u: Units; size: Size }
 interface Part { value: ReactNode; note: string; art: ReactNode }
 
 const dayOf = (w: CityWeather, h: number) => w.hours.slice(Math.floor(h / 24) * 24, Math.floor(h / 24) * 24 + 24);
@@ -172,13 +172,13 @@ function pollen(): Part {
   };
 }
 
-function light({ w, h }: Ctx, x: Hour): Part {
-  const all = lightSpells(w), next = all.find((s) => s.to > h);
+function light({ w, h, at }: Ctx, x: Hour): Part {
+  const t = at ?? h, all = lightSpells(w), next = all.find((s) => s.to > t);
   if (!next) return { value: 'None', note: 'The sun does not rise or set here in these days.', art: null };
   const day = Math.floor(next.from / 24), today = all.filter((s) => Math.floor(s.from / 24) === day);
-  const sky = sunAt(w, h + 0.5).altitude;
+  const sky = sunAt(w, at ?? h + 0.5).altitude;
   return {
-    value: clockMinute(next.from), note: `${next.name === 'golden' ? 'Golden' : 'Blue'} hour, until ${clockMinute(next.to)}. Cloud ${x.cloud === null ? 'unknown' : `${Math.round(x.cloud)}%`}. Sun ${sky > 0 ? `${Math.round(sky)}° up` : 'below the horizon'}.`,
+    value: clockMinute(next.from), note: `${next.name === 'golden' ? 'Golden' : 'Blue'} hour${next.from <= t ? ' now' : ''}, until ${clockMinute(next.to)}. Cloud ${x.cloud === null ? 'unknown' : `${Math.round(x.cloud)}%`}. Sun ${sky > 0 ? `${Math.round(sky)}° up` : 'below the horizon'}.`,
     art: (
       <div className={css.lights}>
         {today.map((s) => <div key={s.from} data-k={s.name}><i style={{ flexGrow: 1 }} /><b>{clockMinute(s.from)}</b><span>{s.name === 'golden' ? 'Golden' : 'Blue'}, {Math.round((s.to - s.from) * 60)} min</span></div>)}

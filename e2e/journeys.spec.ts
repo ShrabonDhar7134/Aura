@@ -50,6 +50,7 @@ test('keyboard only: dial, sun and command menu', async ({ page }) => {
   await page.getByRole('combobox').fill('what if');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/move#lab$/);
+  await expect(page.locator('#lab')).toBeFocused();
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox').fill('photog');
   await page.keyboard.press('Enter');
@@ -60,6 +61,16 @@ test('keyboard only: dial, sun and command menu', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: /^Profile: Runner/ })).toBeFocused();
+});
+
+test('a slow screen never steals focus from someone already acting', async ({ page }) => {
+  await open(page);
+  await page.route(/assets\/Move-.*\.js/, async (r) => { await new Promise((ok) => setTimeout(ok, 900)); await r.continue(); });
+  await page.getByRole('link', { name: 'Move' }).click();
+  await page.getByRole('button', { name: /^Profile: Runner/ }).press('Enter');
+  await expect(page.locator('#title')).toBeVisible();
+  await page.waitForTimeout(400);
+  await expect(page.getByRole('menuitemradio', { name: 'Runner' })).toBeFocused();
 });
 
 test('every feature is one search away', async ({ page }) => {

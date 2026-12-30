@@ -17,7 +17,7 @@ const GROW = { l: 3.2, m: 1.9, s: 1 } as const;
 
 export default function Now({ onHero }: { onHero: (visible: boolean) => void }) {
   const store = useStore();
-  const { weather, status, profile, units, hour, welcomed, live } = store;
+  const { weather, status, profile, units, hour, welcomed, live, now } = store;
 
   const advice = useAdvice();
   const calm = useCalm();
@@ -69,7 +69,7 @@ export default function Now({ onHero }: { onHero: (visible: boolean) => void }) 
                     transition={{ duration: 0.62, delay: calm ? 0 : i * 0.045, ease: [0.2, 0.8, 0.2, 1] }}
                   >
                     <Edge seed={s.id.length * 7 + s.id.charCodeAt(0)} />
-                    <m.div layout={calm ? false : 'position'} className={css.inner}><Module id={s.id} w={weather} h={hour} u={units} size={s.size} /></m.div>
+                    <m.div layout={calm ? false : 'position'}><Module id={s.id} w={weather} h={hour} at={live ? now : undefined} u={units} size={s.size} /></m.div>
                   </m.li>
                 ))}
               </AnimatePresence>

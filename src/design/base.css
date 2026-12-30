@@ -10,10 +10,10 @@
   --display: 'Anybody Variable', 'Arial Narrow', system-ui, sans-serif;
   --body: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
-@media (min-width: 900px) { :root { --gutter: clamp(40px, 4.5vw, 88px); } }
+@media (min-width: 900px) { :root { --gutter: max(clamp(40px, 4.5vw, 88px), (100vw - 1480px) / 2); } }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; margin: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; background: var(--top); }
-body { font: 400 1rem/1.5 var(--body); color: var(--ink); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-x: clip; overscroll-behavior-y: none; }
+body { font: 400 1rem/1.5 var(--body); color: var(--ink); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-x: clip; overscroll-behavior-y: none; touch-action: pan-y pinch-zoom; }
 h1, h2, h3 { font: 400 1.75rem/1 var(--display); font-variation-settings: 'wght' 560, 'wdth' 88; text-wrap: balance; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

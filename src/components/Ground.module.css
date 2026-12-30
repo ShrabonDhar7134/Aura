@@ -4,5 +4,4 @@
 .layer { position: relative; background: var(--bg); padding: 30px var(--gutter) 44px; scroll-margin-top: 0; }
 .layer:focus-visible { outline: none; box-shadow: none; }
 .layer:last-of-type { padding-bottom: calc(var(--dock) + 48px); }
-.inner { max-width: 1240px; margin-inline: auto; }
 @media (min-width: 900px) { .sky { padding-top: 104px; } .layer { padding-block: 56px 68px; } }

@@ -6,7 +6,7 @@ import { DEMOS, SAMPLES } from '../data/demos';
 import { searchPlaces } from '../data/openMeteo';
 import type { City } from '../data/types';
 import { PROFILE_IDS, PROFILES } from '../engine';
-import { openCity } from '../screens/Globe';
+import { openCity } from '../store/openCity';
 import { SHOWCASE_BUILD, useStore } from '../store/store';
 import { goLive, playFromStart } from '../store/time';
 import css from './CommandMenu.module.css';

@@ -18,3 +18,4 @@
 .bead:focus-visible { border-radius: 50%; }
 .when { color: var(--surface); font-weight: 600; font-size: 0.9375rem; text-align: right; white-space: nowrap; }
 @media (min-width: 900px) { .item { flex-direction: row; gap: 8px; font-size: 0.9375rem; min-height: 50px; } }
+@media (max-height: 520px) { .item { flex-direction: row; min-height: 46px; gap: 7px; } .nav ul { padding-block: 0 2px; } }

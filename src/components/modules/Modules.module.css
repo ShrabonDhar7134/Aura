@@ -62,6 +62,7 @@
   .air { grid-template-columns: auto minmax(0, 420px); gap: 64px; align-items: center; }
   .module[data-size='m'] .bars { display: grid; }
   .ringBig { width: 340px; }
+  .fanBig { max-width: 640px; }
   .ring { width: 170px; }
     .trip { width: 100%; }
 }

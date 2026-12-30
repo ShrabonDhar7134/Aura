@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { SAMPLES } from '../data/demos';
 import { KNOWN_CITIES } from '../data/cities';
 import { PROFILE_IDS, PROFILES } from '../engine';
-import { openCity } from '../screens/Globe';
+import { openCity } from '../store/openCity';
 import { SHOWCASE_BUILD, useStore } from '../store/store';
 import { CityPicker } from './CityPicker';
 import { Icon } from './Icon';

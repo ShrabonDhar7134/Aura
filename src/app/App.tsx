@@ -62,14 +62,19 @@ export function App() {
     document.title = `${here && here.path !== '/' ? `${here.title}, ` : ''}AURA`;
     if (first.current) { first.current = false; if (!hash) return; }
     // Screens load on demand, so wait for the one we asked for.
-    let tries = 0;
+    let tries = 0, busy = false;
+    // If someone acts while the screen is still loading, never pull focus away from them.
+    const act = () => { busy = true; };
+    addEventListener('keydown', act, true); addEventListener('pointerdown', act, true);
+    const done = () => { clearInterval(id); removeEventListener('keydown', act, true); removeEventListener('pointerdown', act, true); };
     const id = setInterval(() => {
       const target = hash ? document.getElementById(hash.slice(1)) : null;
       if (!(target ?? document.getElementById('title')) && ++tries < 40) return;
-      clearInterval(id);
-      if (target) { target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); } else { scrollTo(0, 0); document.getElementById('title')?.focus({ preventScroll: true }); }
+      done();
+      if (target) target.scrollIntoView({ block: 'start' }); else scrollTo(0, 0);
+      if (!busy) (target ?? document.getElementById('title'))?.focus({ preventScroll: true });
     }, 60);
-    return () => clearInterval(id);
+    return done;
   }, [pathname, hash, here]);
 
   return (

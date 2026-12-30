@@ -50,6 +50,4 @@ export function stir(x: number, y: number, dx: number, dy: number): void {
 export const shooting = { t: 0, x: 0, y: 0 };
 export function shootingStar(x: number, y: number): void { Object.assign(shooting, { t: 1, x, y }); wake(2000); }
 
-/** Lets the postcard maker read a finished frame. */
-export const capture: { frame: (() => HTMLCanvasElement | null) | null } = { frame: null };
 export const webgl = { ready: false };

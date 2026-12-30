@@ -55,14 +55,16 @@ export default function Duel() {
     return () => cancelAnimationFrame(raf);
   }, [state, calm]);
 
-  const day = Math.floor(hour / 24);
+  const day = Math.floor(hour / 24), base = useStore((s) => s.now);
   const sides = useMemo(() => [weather, state === 'ready' ? other : null].map((w) => {
     if (!w) return null;
     const p = PROFILES[profile];
+    // Each city looks ahead from its own present hour.
+    const from = Math.floor(w === weather ? base : (w.frozenNow ?? Math.max(0, (Date.now() - w.dayStart) / 3_600_000)));
     const scored = scoreAll(w, rulesFor(profile, sens));
-    const best = rank(windows(scored, p.duration, day * 24, day * 24 + 24, p.range))[0] ?? null;
+    const best = rank(windows(scored, p.duration, from, from + 24, p.range))[0] ?? null;
     return { w, best, x: w.hours[Math.min(hour, w.hours.length - 1)]!, now: scored[Math.min(hour, scored.length - 1)]!.score };
-  }), [weather, other, state, profile, sens, day, hour]);
+  }), [weather, other, state, profile, sens, base, hour]);
   if (!weather) return <NoWeather title="City Duel" />;
   const [a, b] = sides;
   const p = PROFILES[profile];
@@ -92,7 +94,7 @@ export default function Duel() {
             <caption className="sr">{a.w.city.name} against {b.w.city.name} at {clockHour(hour)} local time</caption>
             <thead className="sr"><tr><th scope="col">{a.w.city.name}</th><td /><th scope="col">{b.w.city.name}</th></tr></thead>
             <tbody>
-              {row('Best hour', (s) => (s.best ? clockHour(s.best.start) : 'None'))}
+              {row('Best ahead', (s) => (s.best ? clockHour(s.best.start) : 'None'))}
               {row('Its score', (s) => (s.best ? `${s.best.score}` : 'None'))}
               {row('Feels like', (s) => nil(s.x.feels, (v) => deg(v, units)))}
               {row('US AQI', (s) => nil(s.x.aqi, (v) => `${Math.round(v)}`))}
@@ -102,7 +104,7 @@ export default function Duel() {
           </table>
         )}
         <label className={css.time}><span>Local time, both cities</span><output>{clockHour(hour)}</output><input type="range" min={0} max={23} value={hour % 24} aria-valuetext={clockHour(hour)} onChange={(e) => setTime(day * 24 + Number(e.target.value) + 0.5)} /></label>
-        <p className={css.note}>{b?.w.source === 'demo' ? 'Demo scenario: both skies are invented for this demonstration.' : `Judged for ${p.noun}, on the best ${p.duration} minutes of the day.`}</p>
+        <p className={css.note}>{b?.w.source === 'demo' ? 'Demo scenario: both skies are invented for this demonstration.' : `Judged for ${p.noun}, on the best ${p.duration} minutes of the next 24 hours.`}</p>
       </div>
       <Sheet open={pick} onClose={() => setPick(false)} label="Choose a rival city">
         <h2>Who are we up against?</h2>

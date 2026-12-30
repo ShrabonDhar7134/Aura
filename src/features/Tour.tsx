@@ -10,6 +10,8 @@ interface Step { path: string; secs: number; title: string; say: string; run?: (
 const S = () => useStore.getState();
 const demo = (id: string) => { if (S().weather?.demoId !== id) S().loadDemo(id); };
 const down = (id: string) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 700);
+/** On a phone the card sits low, so lift what it talks about above it. */
+const peek = (y: number) => { if (innerWidth < 900) setTimeout(() => scrollTo({ top: y, behavior: S().motion === 'calm' ? 'instant' : 'smooth' }), 1400); };
 
 /** 180 seconds. Times are what a presenter needs to talk, not what the animation needs. */
 export const STEPS: Step[] = [
@@ -17,11 +19,11 @@ export const STEPS: Step[] = [
   { path: '/', secs: 22, title: 'Play My Day', say: 'Twenty-four hours in twenty seconds. Light, city and advice come from the same data.', run: () => { setTimeout(playFromStart, 600); } },
   { path: '/', secs: 14, title: 'Drag the sun', say: 'The sun is the time control. At noon the same runner hears something different.', run: () => jumpTo(12.5) },
   { path: '/', secs: 18, title: 'Same sky, different life', say: 'Now it answers for someone with asthma. The whole page re-orders around air.', run: () => { S().set({ profile: 'asthma' }); S().set({ live: true }); jumpTo(8.5); setTimeout(() => scrollTo({ top: 560, behavior: 'smooth' }), 1200); } },
-  { path: '/timeline', secs: 18, title: 'The day as one ribbon', say: 'Thick means the hour suits you. The colour is that hour of sky. Drag to read it.', run: () => { S().set({ profile: 'runner' }); jumpTo(6.5); } },
+  { path: '/timeline', secs: 18, title: 'The day as one ribbon', say: 'Thick means the hour suits you. The colour is that hour of sky. Drag to read it.', run: () => { S().set({ profile: 'runner' }); jumpTo(6.5); peek(330); } },
   { path: '/breathe', secs: 16, title: 'Fly through the air', say: 'On a heavy haze day, drag to move through it. More dots, more fine particles.', run: () => demo('heavy-haze') },
   { path: '/move', secs: 24, title: 'What if?', say: 'A labelled simulation. Add a cloudburst and the sky, the city and the advice all follow.', run: () => { demo('clear-dawn'); down('lab'); setTimeout(() => { if (S().touring) S().setSim({ ...NO_SIM, rain: 12, wind: 25 }); }, 3500); } },
   { path: '/globe', secs: 12, title: 'Leave the city', say: 'The Earth is under the same city. The bright half is where the sun is up.', run: () => S().setSim(NO_SIM) },
-  { path: '/globe/duel', secs: 16, title: 'City Duel', say: 'Two cities, one sky, one verdict for this profile. These two days are invented.', run: () => jumpTo(7.5) },
+  { path: '/globe/duel', secs: 16, title: 'City Duel', say: 'Two cities, one sky, one verdict for this profile. These two days are invented.', run: () => { jumpTo(7.5); peek(280); } },
   { path: '/my-aura', secs: 14, title: 'Rearrange your sky', say: 'The homepage in miniature. Drag its layers, or use the buttons.' },
   { path: '/', secs: 10, title: 'The sky, tuned to you', say: 'It works with a keyboard, without motion, without 3D and offline. Questions?', run: () => { S().set({ profile: 'runner' }); jumpTo(17.4); } },
 ];
