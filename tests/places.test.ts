@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CHENNAI } from '../src/data/cities';
+import { parseRing, parseWorld, ringOf, WORLD } from '../src/data/around';
 import { demoWeather } from '../src/data/demos';
 import { PROFILE_IDS } from '../src/engine';
 import { along, busyShare, choose, parseWays } from '../src/places/route';
@@ -118,5 +119,18 @@ describe('sights', () => {
     expect(parseSights(raw, credit, CHENNAI)[0]!.photo).toMatchObject({ author: 'Asha & Co 1', licence: 'CC BY-SA 4.0' });
     expect(parseSights(raw, null, CHENNAI)[0]!.photo).toBeNull();
     expect(plain('<b>a</b>&nbsp;b')).toBe('a b');
+  });
+});
+
+describe('around the world and around you', () => {
+  it('reads many places at once and skips gaps', () => {
+    const rows = parseWorld([{ current: { temperature_2m: 5, wind_speed_10m: 10, precipitation: 0 } }, { current: {} }], WORLD);
+    expect(rows).toHaveLength(1); expect(rows[0]!.city.id).toBe(WORLD[0]!.id);
+  });
+  it('puts eight points 60 km away', () => {
+    const pts = ringOf(CHENNAI); expect(pts).toHaveLength(8);
+    for (const p of pts) expect(metres(CHENNAI, p) / 1000).toBeCloseTo(60, 0);
+    expect(parseRing([{ current: {} }], pts)).toBeNull();
+    expect(parseRing([20, 1, 2, 3, 4, 5, 6, 7, 8].map((v) => ({ current: { pm2_5: v } })), pts)?.sides[0]).toMatchObject({ bearing: 0, pm25: 1 });
   });
 });

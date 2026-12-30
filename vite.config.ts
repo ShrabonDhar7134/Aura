@@ -23,7 +23,13 @@ export default defineConfig(({ mode }) => {
           shortcuts: [{ name: 'Find a window', url: '/move' }, { name: 'Breathe', url: '/breathe' }],
         },
         // The app shell is precached. Forecasts are kept by the app itself (src/data/cache.ts), so stale data is always labelled.
-        workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['**/*vietnamese*'], navigateFallback: '/index.html', maximumFileSizeToCacheInBytes: 3_000_000 },
+        workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['**/*vietnamese*', '**/Atlas-*', '**/maplibre*'],
+          // Heavy pieces are kept after their first use, so a place you have looked at still opens without a network.
+          runtimeCaching: [
+            { urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/(cast|ground|earth)\/|\/(Atlas-|maplibre)/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'aura-stage', expiration: { maxEntries: 60 } } },
+            { urlPattern: ({ url }) => url.hostname === 'tiles.openfreemap.org', handler: 'StaleWhileRevalidate', options: { cacheName: 'aura-places', expiration: { maxEntries: 300, maxAgeSeconds: 14 * 86_400 } } },
+          ],
+          navigateFallback: '/index.html', maximumFileSizeToCacheInBytes: 3_000_000 },
       }),
     ],
     build: { outDir: showcase ? 'dist-showcase' : 'dist', target: 'es2022', chunkSizeWarningLimit: 1100 },

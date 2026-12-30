@@ -10,7 +10,7 @@ import { useCalm } from '../store/hooks';
 import { SHOWCASE_BUILD, useStore } from '../store/store';
 import { stage, wake } from '../world/stage';
 import { World } from '../features/World';
-import { photo } from '../world/Globe';
+import { photo } from '../world/photo';
 import css from './Globe.module.css';
 
 export default function Globe() {

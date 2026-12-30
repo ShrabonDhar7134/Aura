@@ -6,6 +6,8 @@ export const test = base.extend<{ quiet: void }>({
     const bad: string[] = [];
     page.on('pageerror', (e) => bad.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) bad.push(m.text()); });
+    // Nothing leaves the test machine. A test that needs an answer registers its own, which wins.
+    await page.route((u) => u.hostname !== 'localhost', (r) => r.abort());
     await use();
     expect(bad).toEqual([]);
   }, { auto: true }],
@@ -18,7 +20,7 @@ export async function open(page: Page, path = '/', state: Record<string, unknown
   await expect(page.locator('#title')).toBeVisible();
 }
 export const headline = (page: Page) => page.locator('#title > .sr');
-export const SCREENS = ['/', '/timeline', '/breathe', '/move', '/globe', '/globe/duel', '/alerts', '/my-aura', '/explore'];
+export const SCREENS = ['/', '/go', '/timeline', '/breathe', '/move', '/globe', '/globe/duel', '/alerts', '/my-aura', '/explore'];
 
 /** Labelled fixture in Open-Meteo's response shape. Values are invented; only the format is real. */
 export async function fakeOpenMeteo(page: Page, opts: { air?: boolean; fail?: boolean } = {}): Promise<void> {

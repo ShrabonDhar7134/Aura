@@ -65,8 +65,8 @@ test('keyboard only: dial, sun and command menu', async ({ page }) => {
 
 test('a slow screen never steals focus from someone already acting', async ({ page }) => {
   await open(page);
-  await page.route(/assets\/Move-.*\.js/, async (r) => { await new Promise((ok) => setTimeout(ok, 900)); await r.continue(); });
-  await page.getByRole('link', { name: 'Move' }).click();
+  await page.route(/assets\/Timeline-.*\.js/, async (r) => { await new Promise((ok) => setTimeout(ok, 900)); await r.continue(); });
+  await page.getByRole('link', { name: 'Timeline' }).click();
   await page.getByRole('button', { name: /^Profile: Runner/ }).press('Enter');
   await expect(page.locator('#title')).toBeVisible();
   await page.waitForTimeout(400);
@@ -175,7 +175,7 @@ test('first visit answers at once, then asks two questions only if invited', asy
   await page.getByRole('button', { name: /How is the air today/ }).click();
   await page.getByRole('button', { name: 'Stay in Chennai' }).click();
   await expect(page.getByRole('button', { name: /^Profile: Asthma/ })).toBeVisible();
-  await expect(page.getByText(/^Updated/)).toBeVisible();
+  await expect(page.getByText(/^Live forecast/)).toBeVisible();
 });
 
 test('fixture forecast: search finds a town, air can fail alone', async ({ page }) => {

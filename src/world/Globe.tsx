@@ -5,6 +5,7 @@ import { sunAt } from '../engine/light';
 import { clock } from '../store/time';
 import { SHOWCASE_BUILD, useStore } from '../store/store';
 import LAND from './land.json';
+import { photo } from './photo';
 import { stage, wake } from './stage';
 
 export const R = 300;
@@ -26,8 +27,6 @@ export function facing(lat: number, lon: number): Quaternion {
 
 const uniforms = { uSun: { value: new Vector3(1, 0, 0) }, uMix: { value: 0 }, uPx: { value: 1 }, uDay: { value: null as Texture | null }, uNight: { value: null as Texture | null }, uLive: { value: null as Texture | null }, uPhoto: { value: 0 }, uFresh: { value: 0 } };
 const LIVE = (day: string) => `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&CRS=EPSG:4326&BBOX=-90,-180,90,180&WIDTH=2048&HEIGHT=1024&FORMAT=image/jpeg&TIME=${day}`;
-/** The day whose clouds are on the Earth, once NASA has answered. */
-export const photo: { day: string | null; on: Set<() => void> } = { day: null, on: new Set() };
 let asked = false;
 const load = (url: string) => new Promise<Texture>((ok, no) => { new TextureLoader().setCrossOrigin('anonymous').load(url, (t) => { t.generateMipmaps = false; t.minFilter = LinearFilter; t.wrapS = RepeatWrapping; ok(t); }, undefined, no); });
 /** Real Earth: NASA's Blue Marble and city lights come with the app; yesterday's satellite pass is fetched, because today's is still being flown. */

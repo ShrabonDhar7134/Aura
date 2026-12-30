@@ -1,7 +1,5 @@
 import { expect, open, test } from './helpers';
 
-test.describe.configure({ mode: 'serial' });
-
 test('the 3D world loads after the answer and draws the city', async ({ page }) => {
   await open(page, '/', { quality: 'low' });
   await expect(page.locator('html')).toHaveAttribute('data-world', '', { timeout: 15_000 });
@@ -17,10 +15,10 @@ test('losing WebGL falls back to the flat sky and the answer stays', async ({ pa
 });
 
 /** Reads real pixels under the headline: darkest and lightest five percent against the text colour. */
-test('headline contrast on rendered pixels, every third hour and every demo', async ({ page }) => {
-  test.setTimeout(170_000);
-  const worst: string[] = [];
-  for (const demo of ['clear-dawn', 'heatwave', 'monsoon', 'heavy-haze']) {
+for (const demo of ['clear-dawn', 'heatwave', 'monsoon', 'heavy-haze']) {
+  test(`headline contrast on rendered pixels, every third hour: ${demo}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const worst: string[] = [];
     await page.addInitScript((d) => localStorage.setItem('aura.settings', JSON.stringify({ state: { welcomed: true, lastDemo: d, quality: 'low', motion: 'calm' }, version: 1 })), demo);
     await page.goto('/');
     await page.locator('[data-shown]').waitFor();
@@ -47,6 +45,13 @@ test('headline contrast on rendered pixels, every third hour and every demo', as
       if (ratio < 4.5) worst.push(`${demo} ${h}:00 ${ratio.toFixed(2)}`);
       await sun.press('PageUp');
     }
-  }
-  expect(worst).toEqual([]);
+    expect(worst).toEqual([]);
+  });
+}
+
+test('the 3D set plays when you reach it', async ({ page }) => {
+  await open(page, '/', { quality: 'low' });
+  const set = page.getByRole('region', { name: /live picture/ });
+  await set.scrollIntoViewIfNeeded();
+  await expect(set.locator('canvas[data-film][data-shown]')).toBeAttached({ timeout: 25_000 });
 });

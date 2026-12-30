@@ -46,7 +46,7 @@ export function FieldScene() {
   const handle = useRef<FilmHandle>(null), box = useRef<HTMLElement>(null);
   const flat = failed || quality === 'off', { title, act } = flat ? SCENES[profile] : SETS[profile];
   // The 3D set is fetched only when you are about to see it.
-  useEffect(() => { const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: '500px' }); io.observe(box.current!); return () => io.disconnect(); }, []);
+  useEffect(() => { const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: '140px' }); io.observe(box.current!); return () => io.disconnect(); }, []);
   const facts = x && [x.feels !== null && `feels like ${deg(x.feels, units)}`, (x.rain ?? 0) >= 0.2 ? `${x.rain} mm of rain` : x.rain !== null && 'dry', x.wind !== null && `wind ${speed(x.wind, units)}`, x.visibility !== null && x.visibility < 4000 && `view ${km(x.visibility)}`].filter(Boolean).slice(0, 3).join(', ');
   return (
     <section ref={box} className={css.field} aria-label={`${title}, a live picture`}>

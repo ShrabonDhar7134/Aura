@@ -119,3 +119,4 @@
   .sights { grid-template-columns: repeat(3, 1fr); }
   .bring { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
 }
+.map :global(.maplibregl-ctrl-attrib a) { text-decoration: underline; }

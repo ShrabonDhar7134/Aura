@@ -5,7 +5,7 @@ test.use({ serviceWorkers: 'allow' });
 test('after one visit the app opens offline and says how old its copy is', async ({ page, context }) => {
   await fakeOpenMeteo(page);
   await open(page, '/', { lastDemo: null });
-  await expect(page.getByText(/^Updated/)).toBeVisible();
+  await expect(page.getByText(/^Live forecast/)).toBeVisible();
   const said = await headline(page).textContent();
   await page.evaluate(() => navigator.serviceWorker.ready);
   // Age the saved copy so the app has to ask the network again.

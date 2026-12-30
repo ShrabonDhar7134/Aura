@@ -58,7 +58,7 @@ export default function Breathe() {
         </div>
         <p className={css.note}>The floating dots are an artistic scale: more dots mean more fine particles, but they are not a literal count. Drag across the sky to fly. Values are modelled estimates over a wide area, not readings from a local station. The US AQI averages particles over 24 hours, so it moves slowly while the hourly values above move faster.</p>
       </Layer>
-      {weather.source === 'live' && <Layer n={1} label="Air around you"><AirRing /></Layer>}
+      {weather.source !== 'demo' && <Layer n={1} label="Air around you"><AirRing /></Layer>}
     </>
   );
 }
