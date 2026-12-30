@@ -3,6 +3,7 @@ import { sunAt } from '../engine/light';
 import type { CityWeather } from '../data/types';
 import { clock, onClock } from '../store/time';
 import { useStore } from '../store/store';
+import { onToys, toybox } from './toybox';
 
 export interface Env {
   theme: Theme;
@@ -52,6 +53,15 @@ export const duel: { weather: CityWeather | null; h: () => number } = { weather:
 const subs = new Set<() => void>();
 export const onEnv = (f: () => void): (() => void) => { subs.add(f); return () => void subs.delete(f); };
 
+/** Lays the Explore screen's play weather over the real hour. Only the picture sees it. */
+function play(e: Env): Env {
+  const t = toybox.weather;
+  if (!Object.keys(t).length) return e;
+  const rain = t.rain ?? e.rain, cloud = t.cloud ?? e.cloud, visibility = t.visibility ?? e.visibility;
+  const { wet, haze } = skyMood({ rain, cloud: cloud * 100, pm25: e.pm25, visibility });
+  return { ...e, rain, cloud, visibility, wind: t.wind ?? e.wind, wet, haze, theme: themeAt({ altitude: e.altitude, morning: clock.h % 24 < 12, wet, haze }) };
+}
+
 let queued = 0;
 let space = false;
 let lastIcon = '';
@@ -60,7 +70,7 @@ export function setSpace(v: boolean): void { if (space !== v) { space = v; refre
 function paint(): void {
   queued = 0;
   const { weather } = useStore.getState();
-  env.a = envFor(weather, clock.h, space);
+  env.a = play(envFor(weather, clock.h, space));
   env.b = duel.weather && envFor(duel.weather, duel.h());
   const { theme: t, feels, wind } = env.a;
   const css = document.documentElement.style;
@@ -98,5 +108,6 @@ export function startEnv(): () => void {
   paint();
   const a = onClock(refreshEnv);
   const b = useStore.subscribe((s, p) => { if (s.weather !== p.weather || s.city !== p.city) refreshEnv(); });
-  return () => { a(); b(); cancelAnimationFrame(queued); queued = 0; };
+  const c = onToys(refreshEnv);
+  return () => { a(); b(); c(); cancelAnimationFrame(queued); queued = 0; };
 }

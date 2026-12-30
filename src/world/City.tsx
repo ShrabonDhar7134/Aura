@@ -4,74 +4,13 @@ import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry,
   InstancedMesh, Mesh, MeshLambertMaterial, Object3D, ShaderMaterial, Shape,
 } from 'three';
+import { useStore, type Paintwork } from '../store/store';
+import { kick, rnd, shoreZ, skyLit } from './kit';
+import { Life } from './Life';
+import { wake } from './stage';
 import { HEAD, U } from './uniforms';
 
-const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-export const shoreZ = (x: number) => 5.2 + 2.3 * Math.sin(x * 0.16 + 0.5) + 0.07 * x;
 const W = 22, D = 15;
-
-/** Adds the shared sky lighting, mist, lit windows, wet surfaces and the duel split to a standard material. */
-function skyLit(kind: 'building' | 'ground' | 'tree' | 'plain'): MeshLambertMaterial {
-  const m = new MeshLambertMaterial({ color: 0xffffff });
-  m.defines = { [`K_${kind.toUpperCase()}`]: '' };
-  m.customProgramCacheKey = () => kind;
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\n${HEAD}\nvarying vec3 vW, vN; varying float vR;`)
-      .replace('#include <begin_vertex>', /* glsl */ `
-        vec3 transformed = position;
-        #ifdef USE_INSTANCING
-          vec4 base = instanceMatrix * vec4(0., 0., 0., 1.); vR = hash(base.xz * .37 + 1.7);
-          #ifdef K_TREE
-            float bend = position.y * position.y * .05 * (.4 + length(uWindV[0]) * .5);
-            transformed.xz += (normalize(uWindV[0] + 1e-4) * (1. + .5 * sin(uT * (1.4 + vR) + vR * 9.)) + uGust * 2.) * bend;
-          #endif
-        #else
-          vR = 0.;
-        #endif`)
-      .replace('#include <project_vertex>', /* glsl */ `#include <project_vertex>
-        vec4 wp = vec4(transformed, 1.); vec3 wn = objectNormal;
-        #ifdef USE_INSTANCING
-          wp = instanceMatrix * wp; wn = mat3(instanceMatrix) * (wn / vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz)));
-        #endif
-        vW = wp.xyz; vN = normalize(wn);`);
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${HEAD}\nuniform vec3 uLightC[2], uAmbC[2], uGndC[2]; varying vec3 vW, vN; varying float vR;
-        vec3 toLin(vec3 c) { return pow(max(c, 0.), vec3(2.2)); }`)
-      .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
-        int si = gl_FragCoord.x > uSplit ? 1 : 0;
-        #ifdef K_GROUND
-          float d = shoreZ(vW.x) - vW.z;
-          vec3 sand = vec3(.78, .66, .48), soil = vec3(.42, .45, .38), road = vec3(.2, .22, .24);
-          vec3 g = mix(sand, soil, smoothstep(1.5, 1.9, d));
-          g = mix(g, road, smoothstep(.03, 0., abs(d - 2.35) - .22));
-          if (d > 2.9) { vec2 r = abs(fract(vec2(vW.x, vW.z) / 2.4 + .5) - .5) * 2.4; g = mix(g, road, smoothstep(.02, 0., min(r.x, r.y) - .2)); }
-          if (vN.y < .5) { float y = vW.y + .22 * sin(vW.x * .55 + vW.z * .8) + .1 * sin(vW.x * 1.7); float b = floor((y + 6.) * 1.15);
-            g = mix(vec3(.60, .47, .36), vec3(.24, .23, .25), fract(b * .37)); g *= .9 + .2 * hash(floor(vW.xy * vec2(9., 14.))); }
-          diffuseColor.rgb = g;
-        #endif
-        diffuseColor.rgb *= 1. - .42 * uWet[si];`)
-      .replace('#include <opaque_fragment>', /* glsl */ `
-        if (si == 1) { float nl = max(0., dot(vN, uLight[1])); outgoingLight = diffuseColor.rgb * (uLightC[1] * nl + mix(uGndC[1], uAmbC[1], vN.y * .5 + .5)); }
-        #ifdef K_BUILDING
-          if (abs(vN.y) < .5) {
-            vec2 f = vec2(abs(vN.x) > .5 ? vW.z : vW.x, vW.y) * vec2(3.4, 3.);
-            vec2 c = floor(f), e = fract(f); float r = hash(c + floor(vR * 97.));
-            float pane = step(.24, e.x) * step(e.x, .76) * step(.28, e.y) * step(e.y, .78);
-            float on = step(1. - (.5 * uNight[si] + .12 * uWet[si]), r);
-            vec3 glow = mix(vec3(1., .62, .26), vec3(1., .82, .55), hash(c.yx));
-            outgoingLight = mix(outgoingLight, outgoingLight * .72, pane * (1. - uNight[si]) * .6);
-            outgoingLight += pane * on * glow * (.95 * uNight[si] + .2 * uWet[si]);
-          }
-        #endif
-        float dist = length(vW - cameraPosition);
-        float mist = 1. - exp(-max(0., dist - uFogBase) * uFogD[si] * mix(1.25, .55, smoothstep(0., 9., vW.y)));
-        outgoingLight = mix(outgoingLight, toLin(mistOf(si)), clamp(mist, 0., .96) * (1. - uSpace));
-        #include <opaque_fragment>`);
-  };
-  return m;
-}
 
 const water = () => new ShaderMaterial({
   uniforms: U, toneMapped: false,
@@ -93,6 +32,7 @@ const water = () => new ShaderMaterial({
       float foam = smoothstep(.5, .0, d - .18 * sin(uT * .7 + vW.x * 1.3) - .12 * a) * smoothstep(-.4, .1, d);
       col = mix(col, mix(uHor[i], vec3(1.), .5), foam * .6);
       if (uRainAmt[i] > .02) { vec2 c = floor(vW.xz * 3.), f = fract(vW.xz * 3.) - .5; float t = fract(uT * .9 + hash(c)); col += smoothstep(.05, 0., abs(length(f) - t * .45)) * (1. - t) * .22 * min(1., uRainAmt[i]); }
+      for (int k = 0; k < 4; k++) { float r = distance(vW.xz, uPulse[k].xy), q = r - uPulse[k].z * 2.6; col += mix(uHor[i], vec3(1.), .5) * smoothstep(.55, 1., cos(q * 7.)) * exp(-abs(q) * 1.7 - uPulse[k].z * 1.1) * uPulse[k].w * .7; }
       float mist = 1. - exp(-max(0., length(vW - cameraPosition) - uFogBase) * uFogD[i] * 1.2);
       gl_FragColor = vec4(mix(col, mistOf(i), clamp(mist, 0., .95) * (1. - uSpace)), 1.);
     }`,
@@ -107,6 +47,13 @@ function rounded(w: number, d: number, r: number): Shape {
 
 /** Shapes are drawn on x/z, so extrusion runs downwards. */
 const down = (s: Shape, depth: number, y: number) => new ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 10 }).rotateX(Math.PI / 2).translate(0, y, 0);
+
+const PAINTS: Record<Paintwork, string[]> = {
+  paper: ['#f1ebe2', '#e3d6c6', '#d9dcd9', '#cfb9a4', '#e9dccb', '#b9c2c3', '#d8a98a'],
+  candy: ['#ff9d8a', '#ffd76e', '#8fdcc9', '#fff1dd', '#f7a8c4', '#9cc9ec', '#ffbd84'],
+  brick: ['#b9583c', '#d98a5b', '#8f3f2f', '#efd9bd', '#c7704a', '#6f4a3d', '#e4b27d'],
+  ink: ['#2f4a57', '#466672', '#1f333d', '#7f98a0', '#36535f', '#c8d4d5', '#54757f'],
+};
 
 function build() {
   const r = rnd(20260124);
@@ -137,12 +84,12 @@ function build() {
 
   const all = [...boxes, ...roofs];
   const buildings = new InstancedMesh(new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), skyLit('building'), all.length);
-  const tints = ['#f1ebe2', '#e3d6c6', '#d9dcd9', '#cfb9a4', '#e9dccb', '#b9c2c3', '#d8a98a'];
   all.forEach((b, i) => {
     o.position.set(b.x, 0, b.z); o.rotation.set(0, 0, 0); o.scale.set(b.w, b.h, b.d); o.updateMatrix();
     buildings.setMatrixAt(i, o.matrix);
-    buildings.setColorAt(i, col.set(tints[Math.floor(b.c * tints.length) % tints.length]!));
   });
+  const paint = (k: Paintwork) => { const t = PAINTS[k]; all.forEach((b, i) => buildings.setColorAt(i, col.set(t[Math.floor(b.c * t.length) % t.length]!))); buildings.instanceColor!.needsUpdate = true; };
+  paint('paper');
   const crown = new InstancedMesh(new IcosahedronGeometry(0.5, 1).scale(1, 1.25, 1).translate(0, 1.05, 0), skyLit('tree'), trees.length);
   const trunk = new InstancedMesh(new CylinderGeometry(0.05, 0.07, 0.7, 5).translate(0, 0.35, 0), skyLit('plain'), trees.length);
   trees.forEach((t, i) => {
@@ -206,8 +153,10 @@ function build() {
   marks.traverse((m) => { if (m instanceof Mesh && m !== beam && m !== lamp) { m.castShadow = true; m.receiveShadow = true; } });
   for (const m of [buildings, crown, base, top]) { m.castShadow = m !== base; m.receiveShadow = true; }
   for (const m of [buildings, crown, trunk]) m.frustumCulled = false;
-  return { objects: [base, top, sea, buildings, crown, trunk, marks] as Object3D[], beam, rotors, boats };
+  const spots = trees.filter((t) => shoreZ(t.x) - t.z > 2.5);
+  return { paint, boxes, trees, spots, buildings, objects: [base, top, sea, buildings, crown, trunk, marks] as Object3D[], beam, rotors, boats };
 }
+export type Built = ReturnType<typeof build>;
 
 /** Rain, wind lines and floating particles: three draw calls, all animated on the GPU. */
 function buildAir() {
@@ -278,23 +227,29 @@ export function City() {
     c.objects.forEach((x) => x.traverse((m) => { if (m instanceof Mesh) { m.geometry.dispose(); [m.material].flat().forEach((k) => k.dispose()); if (m instanceof InstancedMesh) m.dispose(); } }));
     [a.rainGeo, a.flowGeo, a.moteGeo, a.rain, a.flow, a.motes].forEach((x) => x.dispose());
   }, [c, a]);
+  const paint = useStore((s) => s.paint);
+  useEffect(() => { c.paint(paint); wake(300); }, [c, paint]);
   const last = useRef(0);
-  useFrame(() => {
+  useFrame((_, rawDt) => {
+    const real = Math.min(rawDt, 0.05);
     const t = U.uT.value;
     const dt = Math.min(0.1, Math.max(0, t - last.current));
     last.current = t;
     const wind = U.uWindV.value[0].length() + U.uGust.value.length() * 2;
-    beam.current += dt * 0.35;
+    beam.current += dt * 0.35 + kick.lighthouse * real * 5;
     c.beam.rotation.y = beam.current;
     c.beam.visible = U.uNight.value[0]! + U.uNight.value[1]! + U.uHaze.value[0]! > 0.02;
-    c.rotors.forEach((r, i) => { r.rotation.z -= dt * (0.15 + wind * 3.4) * (1 + i * 0.12); r.parent!.rotation.y = Math.atan2(U.uWindV.value[0].x, U.uWindV.value[0].y) * 0.35; });
-    c.boats.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.1 + i * 2) * (0.03 + wind * 0.09); b.position.y = -0.16 + Math.sin(t * 0.9 + i) * (0.02 + wind * 0.05); });
+    // A resting boat drifts back to its heading.
+    kick.turns.forEach((_, i) => { kick.turns[i] = kick.boats[i]! > 0.01 ? kick.turns[i]! + real * kick.boats[i]! * 5 : kick.turns[i]! * (1 - real); });
+    c.rotors.forEach((r, i) => { r.rotation.z -= dt * (0.15 + wind * 3.4) * (1 + i * 0.12) + kick.turbine * real * 14; r.parent!.rotation.y = Math.atan2(U.uWindV.value[0].x, U.uWindV.value[0].y) * 0.35; });
+    c.boats.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.1 + i * 2) * (0.03 + wind * 0.09) + Math.sin(kick.boats[i]! * 16) * kick.boats[i]! * 0.3; b.rotation.y = kick.turns[i]!; b.position.y = -0.16 + Math.sin(t * 0.9 + i) * (0.02 + wind * 0.05) + Math.abs(Math.sin(kick.boats[i]! * 9)) * kick.boats[i]! * 0.5; });
   });
   return (
     <group>
       {c.objects.map((x, i) => <primitive key={i} object={x} />)}
       <lineSegments geometry={a.rainGeo} material={a.rain} frustumCulled={false} renderOrder={4} />
       <mesh geometry={a.flowGeo} material={a.flow} frustumCulled={false} renderOrder={3} />
+      <Life city={c} />
       <points geometry={a.moteGeo} material={a.motes} frustumCulled={false} renderOrder={5} />
     </group>
   );

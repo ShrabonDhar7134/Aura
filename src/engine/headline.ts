@@ -93,7 +93,7 @@ export function advise(input: AdviceInput): Advice & { scored: Scored[] } {
   if (best.score < FAIR) {
     const f = best.worst;
     const id = f ? [f.id] : [];
-    if (best.score < HARD) return say(`Skip the ${p.verb === 'play' ? 'park' : 'run'} today. ${f?.cold ? 'The cold bites.' : f ? RULES[f.id] : 'Rest instead.'}`, 'avoid', id);
+    if (best.score < HARD) return say(`Skip the ${p.skip} today. ${f?.cold ? 'The cold bites.' : f ? RULES[f.id] : 'Rest instead.'}`, 'avoid', id);
     return say(`Hard day for ${p.noun}. ${cap(nearHour(best.start, now))} is gentlest.`, 'hard', id);
   }
   if (good(first)) {

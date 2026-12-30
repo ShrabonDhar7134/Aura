@@ -5,11 +5,15 @@ import { CHENNAI } from '../data/cities';
 import { demoWeather } from '../data/demos';
 import { ApiError, fetchCity } from '../data/openMeteo';
 import { applySim, NO_SIM } from '../data/sim';
+import type { FindId } from '../data/finds';
 import type { City, CityWeather, LoadError, Sim } from '../data/types';
 import { METRIC, PROFILES, type ProfileId, type Sens, type Slot, type Units } from '../engine';
 
 export type Motion = 'system' | 'full' | 'calm';
 export type Quality = 'auto' | 'low' | 'medium' | 'high' | 'off';
+/** How crowded the toy city is, and what its walls are painted. */
+export type Bustle = 'quiet' | 'usual' | 'busy';
+export type Paintwork = 'paper' | 'candy' | 'brick' | 'ink';
 export type Panel = 'none' | 'command' | 'profiles' | 'more' | 'welcome';
 
 /** The downloadable preview has no network, so it opens on a demo day. */
@@ -28,6 +32,10 @@ interface Saved {
   welcomed: boolean;
   tilt: boolean;
   lastDemo: string | null;
+  bustle: Bustle;
+  paint: Paintwork;
+  /** Things found in the city, with the day each was first touched. */
+  finds: Partial<Record<FindId, string>>;
 }
 interface Session {
   /** Weather as loaded. */
@@ -49,8 +57,11 @@ interface Session {
   panel: Panel;
   touring: boolean;
   sound: boolean;
+  /** The thing just touched, and where on screen. */
+  touched: { id: FindId; x: number; y: number; fresh: boolean; n: number } | null;
 }
 interface Actions {
+  touch: (id: FindId, x: number, y: number) => void;
   set: (s: Partial<Saved & Session>) => void;
   loadCity: (c: City) => Promise<void>;
   loadDemo: (id: string) => void;
@@ -63,7 +74,7 @@ interface Actions {
 export type Store = Saved & Session & Actions;
 
 const DEFAULTS: Saved = {
-  profile: 'runner', city: CHENNAI, saved: [CHENNAI], sens: {}, layouts: {}, units: METRIC, motion: 'system', quality: 'auto', trip: [9, 18], welcomed: false, tilt: false, lastDemo: SHOWCASE_BUILD ? 'clear-dawn' : null,
+  profile: 'runner', city: CHENNAI, saved: [CHENNAI], sens: {}, layouts: {}, units: METRIC, motion: 'system', quality: 'auto', trip: [9, 18], welcomed: false, tilt: false, lastDemo: SHOWCASE_BUILD ? 'clear-dawn' : null, bustle: 'usual', paint: 'paper', finds: {},
 };
 
 let inflight: AbortController | null = null;
@@ -79,8 +90,12 @@ export const useStore = create<Store>()(
       };
       return {
         ...DEFAULTS,
-        base: null, weather: null, status: 'loading', error: null, refreshing: false, sim: NO_SIM, hour: 0, now: 0, live: true, playing: false, paused: false, panel: 'none', touring: false, sound: false,
+        base: null, weather: null, status: 'loading', error: null, refreshing: false, sim: NO_SIM, hour: 0, now: 0, live: true, playing: false, paused: false, panel: 'none', touring: false, sound: false, touched: null,
         set,
+        touch: (id, x, y) => {
+          const { finds, touched } = get(), fresh = !finds[id];
+          set({ touched: { id, x, y, fresh, n: (touched?.n ?? 0) + 1 }, ...(fresh && { finds: { ...finds, [id]: new Date().toLocaleDateString('en-CA') } }) });
+        },
         loadCity: async (city) => {
           inflight?.abort();
           const ctl = (inflight = new AbortController());
@@ -114,7 +129,7 @@ export const useStore = create<Store>()(
     },
     {
       name: 'aura.settings', version: 1,
-      partialize: ({ profile, city, saved, sens, layouts, units, motion, quality, trip, welcomed, tilt, lastDemo }): Saved => ({ profile, city, saved, sens, layouts, units, motion, quality, trip, welcomed, tilt, lastDemo }),
+      partialize: ({ profile, city, saved, sens, layouts, units, motion, quality, trip, welcomed, tilt, lastDemo, bustle, paint, finds }): Saved => ({ profile, city, saved, sens, layouts, units, motion, quality, trip, welcomed, tilt, lastDemo, bustle, paint, finds }),
     },
   ),
 );

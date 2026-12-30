@@ -8,14 +8,16 @@ import { clock, isCalm } from '../store/time';
 import { City } from './City';
 import { duel, env, setSpace, type Env } from './env';
 import { CENTRE, facing, Globe, globeMix, R } from './Globe';
+import { kick } from './kit';
 import { Sky } from './Sky';
 import { activity, shooting, stage, stirs, wake, type Scene } from './stage';
+import { toybox } from './toybox';
 import { U } from './uniforms';
 
 type V3 = [number, number, number];
 interface Shot { pos: V3; look: V3; fov: number; /** Shifts the picture sideways, share of width. */ shift?: number; /** Raises the picture above a panel, share of height. */ lift?: number }
 /** [phone, wide] */
-const SHOTS: Record<Exclude<Scene, 'globe'>, [Shot, Shot]> = {
+const SHOTS: Record<Exclude<Scene, 'globe' | 'explore'>, [Shot, Shot]> = {
   now: [{ pos: [-5, 7, 64], look: [1.5, 7.6, 0], fov: 32 }, { pos: [-7, 9, 60], look: [0, 7.4, 0], fov: 32, shift: -0.1 }],
   timeline: [{ pos: [57, 14, 68], look: [1, 7.6, 0], fov: 32, lift: 0.35 }, { pos: [50, 12, 30], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
   breathe: [{ pos: [4, 5.4, 21], look: [2, 7.6, -10], fov: 44 }, { pos: [4, 5.4, 21], look: [2, 7.4, -10], fov: 42 }],
@@ -129,8 +131,11 @@ export function Rig() {
     c.mix += ((isGlobe ? 1 : 0) - c.mix) * ease(isGlobe ? 1.7 : 2.3);
     if (Math.abs(c.mix - (isGlobe ? 1 : 0)) < 0.0005) c.mix = isGlobe ? 1 : 0;
     setSpace(isGlobe);
-    const shot = SHOTS[stage.scene === 'globe' ? 'now' : stage.scene][portrait ? 0 : 1];
-    const r = ease(3.1);
+    const free = stage.scene === 'explore', o = toybox.orbit;
+    const shot: Shot = free
+      ? { pos: [o.x + Math.sin(o.az) * Math.cos(o.el) * o.far, o.y + Math.sin(o.el) * o.far, o.z + Math.cos(o.az) * Math.cos(o.el) * o.far], look: [o.x, o.y, o.z], fov: portrait ? 40 : 34, lift: portrait ? 0.06 : 0.04 }
+      : SHOTS[stage.scene === 'globe' || stage.scene === 'explore' ? 'now' : stage.scene][portrait ? 0 : 1];
+    const r = ease(free ? 5.5 : 3.1);
     const drop = stage.scene === 'now' ? stage.scroll : 0;
     const vx = shot.pos[0], vy = shot.pos[1] - drop * 9, vz = shot.pos[2] + drop * 6;
     c.pos.x += (vx - c.pos.x) * r; c.pos.y += (vy - c.pos.y) * r; c.pos.z += (vz - c.pos.z) * r;
@@ -190,7 +195,7 @@ export function Rig() {
     };
     up(env.a, 0);
     if (env.b) up(env.b, 1);
-    U.uSunR.value = Math.min(0.036, 17 / size.height);
+    U.uSunR.value = Math.min(0.036, 17 / size.height) * (1 + kick.sun * 0.9);
     const mo = getMoonIllumination(new Date(useStore.getState().weather?.dayStart ?? Date.now()));
     U.uMoon.value.set(portrait ? 0.8 : 0.72, portrait ? 0.52 : 0.72, (mo.waxing ? -1 : 1) * mo.fraction * 0.05, mo.fraction > 0.97 ? 0 : 1);
     if (mo.fraction < 0.06) U.uMoon.value.y = -2;

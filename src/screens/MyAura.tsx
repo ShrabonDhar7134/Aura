@@ -26,7 +26,7 @@ export default function MyAura() {
   const hours = Array.from({ length: 24 }, (_, h) => h);
   return (
     <>
-      <Sky><Headline text={`Your sky, tuned for ${{ runner: 'running', asthma: 'your lungs', parent: 'play', commuter: 'the trip', photographer: 'light' }[profile]}.`} focusId="title" size="mid" lines={2} /></Sky>
+      <Sky><Headline text={`Your sky, tuned for ${{ runner: 'running', asthma: 'your lungs', parent: 'play', commuter: 'the trip', rider: 'the ride', worker: 'the site', gardener: 'the garden', photographer: 'light' }[profile]}.`} focusId="title" size="mid" lines={2} /></Sky>
       <Layer n={0} label="Homepage"><CoreEditor /></Layer>
       <Layer n={1} label="You">
         <h2>What the sky should know about you</h2>

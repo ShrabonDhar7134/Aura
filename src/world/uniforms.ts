@@ -43,6 +43,8 @@ export const U = {
   uRainAmt: { value: [0, 0] },
   uMotes: { value: 0 },
   uFly: { value: 0 },
+  /** Ripples from touches: x, z, seconds since, strength. */
+  uPulse: { value: Array.from({ length: 4 }, () => new Vector4(0, 0, 99, 0)) },
 };
 
 export const HEAD = /* glsl */ `
@@ -51,6 +53,7 @@ export const HEAD = /* glsl */ `
   uniform vec3 uTop[2], uHor[2], uSunC[2], uCloudC[2], uLight[2];
   uniform vec2 uSunP[2], uWindV[2];
   uniform float uSunOn[2], uCloud[2], uWet[2], uHaze[2], uNight[2], uHum[2], uHeat[2], uFogD[2], uRainAmt[2];
+  uniform vec4 uPulse[4];
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float shoreZ(float x) { return 5.2 + 2.3 * sin(x * 0.16 + 0.5) + 0.07 * x; }
   vec3 mistOf(int i) { return mix(uHor[i], uTop[i], 0.12); }

@@ -4,7 +4,9 @@ import { useStore } from '../store/store';
 import { Icon } from './Icon';
 import css from './ProfileDial.module.css';
 
-/** A sundial. Five names lie along shadow lines from the orb; the chosen one is the shadow itself. */
+const STEP = 82 / (PROFILE_IDS.length - 1);
+
+/** A sundial. The names lie along shadow lines from the orb; the chosen one is the shadow itself. */
 export function ProfileDial() {
   const { profile, panel, set } = useStore();
   const open = panel === 'profiles';
@@ -31,7 +33,7 @@ export function ProfileDial() {
     setFocus(p);
     menu.current?.querySelector<HTMLElement>(`[data-p=${p}]`)?.focus();
   };
-  const angle = 7 + PROFILE_IDS.indexOf(focus) * 19;
+  const angle = 5 + PROFILE_IDS.indexOf(focus) * STEP;
   return (
     <div className={css.dial} data-open={open || undefined} data-solid>
       <div className={css.shade} onClick={close} />
@@ -39,7 +41,7 @@ export function ProfileDial() {
         <span className={css.shadow} aria-hidden="true" />
         {PROFILE_IDS.map((p, i) => (
           <button key={p} data-p={p} role="menuitemradio" aria-checked={p === profile} tabIndex={p === focus ? 0 : -1} className={css.ray} data-focus={p === focus || undefined}
-            style={{ '--a': `${7 + i * 19}deg`, '--i': i } as React.CSSProperties} onClick={() => pick(p)} onPointerEnter={() => setFocus(p)} onFocus={() => setFocus(p)}>
+            style={{ '--a': `${5 + i * STEP}deg`, '--i': i } as React.CSSProperties} onClick={() => pick(p)} onPointerEnter={() => setFocus(p)} onFocus={() => setFocus(p)}>
             <span>{PROFILES[p].name}</span>
           </button>
         ))}
