@@ -48,7 +48,7 @@ export function Dock({ hideTime }: { hideTime: boolean }) {
   const { set, panel } = useStore();
   const nav = useRef<HTMLElement>(null), path = useRef<SVGPathElement>(null);
   const [geo, setGeo] = useState({ x: 0, w: 0 });
-  const list = wide ? SCREENS : SCREENS.slice(0, 4);
+  const list = wide ? SCREENS.filter((s) => !s.off) : SCREENS.slice(0, 4);
   const inMore = !wide && !!here && !list.includes(here);
 
   useLayoutEffect(() => {

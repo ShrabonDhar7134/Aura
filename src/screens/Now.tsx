@@ -1,19 +1,19 @@
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Headline } from '../components/Headline';
 import { Icon } from '../components/Icon';
 import { Module } from '../components/modules/Modules';
 import { SunArc } from '../components/SunArc';
 import { DEMOS } from '../data/demos';
-import { dayLight, PROFILES, reasonFor, type FactorId, type ModuleId } from '../engine';
+import { dayLight, PROFILES, reasonFor, type FactorId } from '../engine';
+import { Ask } from '../features/Ask';
+import { FieldScene } from '../features/FieldScene';
 import { useAdvice, useCalm } from '../store/hooks';
 import { layoutFor, useStore } from '../store/store';
 import { goLive, jumpTo, pausePlay, play, playFromStart } from '../store/time';
 import { stage, wake } from '../world/stage';
 import css from './Now.module.css';
-
-const SHORT: Record<ModuleId, string> = { heat: 'Heat', air: 'Air', uv: 'UV', wind: 'Wind', rain: 'Rain', humidity: 'Damp', pollen: 'Pollen', light: 'Light', sight: 'View', trip: 'Trip', pack: 'Pack' };
-const GROW = { l: 3.2, m: 1.9, s: 1 } as const;
 
 export default function Now({ onHero }: { onHero: (visible: boolean) => void }) {
   const store = useStore();
@@ -53,27 +53,21 @@ export default function Now({ onHero }: { onHero: (visible: boolean) => void }) 
         <Controls />
         {weather && (
           <>
-            <nav className={css.core} aria-label="Your priorities, most important first">
-              {slots.map((s) => (
-                <m.a key={s.id} layout={!calm} transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }} href={`#m-${s.id}`} style={{ flexGrow: GROW[s.size] }} onClick={(e) => { e.preventDefault(); document.getElementById(`m-${s.id}`)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }}>
-                  <m.span layout={calm ? false : 'position'}>{SHORT[s.id]}</m.span>
-                </m.a>
-              ))}
-            </nav>
-            <ol className={css.strata}>
+            <FieldScene />
+            <ol className={css.strata} aria-label="Your weather, most important first">
               <AnimatePresence mode="popLayout" initial={false}>
                 {slots.map((s, i) => (
                   <m.li
-                    key={s.id} id={`m-${s.id}`} layout={!calm} className={css.stratum} data-size={s.size} style={{ '--bg': `var(--s${i % 6})`, zIndex: i + 1 } as React.CSSProperties}
+                    key={s.id} id={`m-${s.id}`} layout={!calm} className={css.stratum} data-size={s.size} data-tone={s.id} style={{ zIndex: 20 - i }}
                     initial={calm ? false : { opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} exit={calm ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, x: 90, transition: { duration: 0.28 } }}
                     transition={{ duration: 0.62, delay: calm ? 0 : i * 0.045, ease: [0.2, 0.8, 0.2, 1] }}
                   >
-                    <Edge seed={s.id.length * 7 + s.id.charCodeAt(0)} />
-                    <m.div layout={calm ? false : 'position'}><Module id={s.id} w={weather} h={hour} at={live ? now : undefined} u={units} size={s.size} /></m.div>
+                    <Module id={s.id} w={weather} h={hour} at={live ? now : undefined} u={units} size={s.size} />
                   </m.li>
                 ))}
               </AnimatePresence>
             </ol>
+            <Ask />
           </>
         )}
         <Credits />
@@ -118,6 +112,7 @@ function Controls() {
     <div className={css.controls}>
       <Edge seed={3} />
       <button className={css.play} onClick={() => (playing ? pausePlay() : live ? playFromStart() : play())}><Icon name={playing ? 'pause' : 'play'} size={20} />{playing ? 'Pause' : 'Play my day'}</button>
+      <Link className={css.city} to="/explore"><Icon name="city" size={20} />Explore</Link>
       <div className={css.stops} role="group" aria-label="Jump to">
         {!live && !playing && <button onClick={goLive}>Now</button>}
         {stops.map(([n, h]) => <button key={n} onClick={() => jumpTo(h + 0.02)}>{n}</button>)}

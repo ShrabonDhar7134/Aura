@@ -84,6 +84,7 @@ function paint(): void {
   css.setProperty('--wght', String(type.wght));
   css.setProperty('--wdth', String(type.wdth));
   css.colorScheme = t.dark ? 'dark' : 'light';
+  document.documentElement.toggleAttribute('data-dark', t.dark);
   chrome(toHex(t.top), toHex(t.horizon), toHex(t.sun));
   subs.forEach((f) => f());
 }

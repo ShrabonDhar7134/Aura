@@ -69,15 +69,16 @@ export function goLive(): void {
 
 export const DAY_MS = 20_000;
 /** Play My Day: the whole shown day in 20 seconds. Pausing keeps the place. */
-export function play(): void {
+export function play(ms = DAY_MS, from = clock.h): void {
   stop();
   const day = Math.floor(clock.h / 24) * 24;
+  if (from !== clock.h) write(from);
   const end = Math.min(day + 23.99, maxHour());
   if (clock.h >= end - 0.1) write(day);
   useStore.setState({ playing: true, live: false });
   let last = performance.now();
   const step = (t: number) => {
-    write(clock.h + (Math.min(t - last, 100) / DAY_MS) * 24);
+    write(clock.h + (Math.min(t - last, 100) / ms) * 24);
     last = t;
     if (clock.h < end) raf = requestAnimationFrame(step);
     else { raf = 0; useStore.setState({ playing: false }); }

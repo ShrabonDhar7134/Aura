@@ -1,0 +1,15 @@
+.ask { padding: 34px 0 40px; scroll-margin-top: 70px; }
+.ask { background: #ff8063; color: #1a0d08; }
+:global(html[data-dark]) .ask { background: #7c2419; color: #fff3e6; }
+.ask li { border-top: 2px solid color-mix(in oklab, currentColor 34%, transparent); } .ask li:last-child { border-bottom: 2px solid color-mix(in oklab, currentColor 34%, transparent); }
+.q { width: 100%; min-height: 62px; padding: 9px var(--gutter); display: flex; align-items: baseline; justify-content: space-between; gap: 18px; text-align: left; font: 400 clamp(1.375rem, 6.1vw, 2.5rem)/1.05 var(--display); font-variation-settings: 'wght' 430, 'wdth' 82; transition: padding 300ms var(--ease), background 200ms; }
+.q b { flex: none; font-variation-settings: 'wght' 800, 'wdth' 100; font-weight: 400; transition: font-variation-settings 300ms var(--ease); }
+.q:hover { background: color-mix(in oklab, currentColor 8%, transparent); padding-left: calc(var(--gutter) + 12px); }
+.q:hover b, .q[aria-expanded='true'] b { font-variation-settings: 'wght' 900, 'wdth' 130; }
+.q:focus-visible { outline-offset: -4px; }
+.why { padding: 0 var(--gutter) 16px; font-size: 1.0625rem; font-weight: 500; } .why :global(.link) { color: inherit; text-decoration-color: currentColor; }
+.why:not([hidden]) p { animation: drop 260ms var(--ease); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 24px var(--gutter) 0; font-weight: 500; }
+.foot :global(.btn) { color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+@media (min-width: 900px) { .q { min-height: 74px; } .ask { padding-block: 50px 56px; } }

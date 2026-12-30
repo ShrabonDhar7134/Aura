@@ -13,7 +13,7 @@ import { env } from './env';
 import { kick, rnd, shoreZ, skyLit } from './kit';
 import { lifeAt, type Life as Hours } from './schedule';
 import { stage, wake } from './stage';
-import { lookAt, toybox } from './toybox';
+import { lookAt, toybox, toys } from './toybox';
 import { HEAD, U } from './uniforms';
 
 /** Drops a ring on the city: buildings hop, windows light and water ripples as it passes. */
@@ -240,9 +240,6 @@ function release(L: Built2, n: number): void {
   for (let k = 0; k < n; k++) { const l = L.lantern[nextLantern++ % L.lantern.length]!; Object.assign(l, { x: 1.5 + (Math.random() - 0.5) * 15, y: 0.3 - Math.random() * 2.2, z: 5 + Math.random() * 3.5, v: 0.75 + Math.random() * 0.5, s: 0.8 + Math.random() * 0.5 }); }
   wake(9000);
 }
-
-/** What the page can ask for by name: the toy tray and "Show me". */
-export const toys = { firework: null as null | (() => void), lanterns: null as null | (() => void) };
 
 function step(L: Built2, dt: number, real: number): void {
   const e = env.a, h = lifeAt({ h: clock.h, altitude: e.altitude, rain: e.rain, wind: e.wind, feels: e.feels, cloud: e.cloud * 100 });

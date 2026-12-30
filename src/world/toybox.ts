@@ -35,3 +35,6 @@ type Fn = () => void;
 const subs = new Set<Fn>();
 export const onToys = (f: Fn): (() => void) => { subs.add(f); return () => void subs.delete(f); };
 export function setToys(t: Toys): void { toybox.weather = t; subs.forEach((f) => f()); wake(3000); }
+
+/** Things only a person can start. Set by the 3D city. */
+export const toys = { firework: null as null | (() => void), lanterns: null as null | (() => void) };

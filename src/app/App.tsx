@@ -1,6 +1,7 @@
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
+import { Touched } from '../components/Touched';
 import { MoreSheet } from '../components/MoreSheet';
 import { Welcome } from '../components/Welcome';
 import { CommandMenu } from '../components/CommandMenu';
@@ -21,6 +22,7 @@ const Breathe = lazy(() => import('../screens/Breathe'));
 const Move = lazy(() => import('../screens/Move'));
 const Globe = lazy(() => import('../screens/Globe'));
 const Duel = lazy(() => import('../features/Duel'));
+const Explore = lazy(() => import('../screens/Explore'));
 const Alerts = lazy(() => import('../screens/Alerts'));
 const MyAura = lazy(() => import('../screens/MyAura'));
 const Tour = lazy(() => import('../features/Tour').then((x) => ({ default: x.Tour })));
@@ -91,6 +93,7 @@ export function App() {
               <Route path="/move" element={<Move />} />
               <Route path="/globe" element={<Globe />} />
               <Route path="/globe/duel" element={<Duel />} />
+              <Route path="/explore" element={<Explore />} />
               <Route path="/alerts" element={<Alerts />} />
               <Route path="/my-aura" element={<MyAura />} />
               <Route path="*" element={<NotFound />} />
@@ -101,6 +104,7 @@ export function App() {
         <CommandMenu />
         <MoreSheet />
         <Welcome />
+        <Touched />
         {touring && <Suspense fallback={null}><Tour /></Suspense>}
         <Announcer />
       </MotionConfig>
