@@ -35,7 +35,7 @@ vec3 cloth(vec3 c, vec3 p, int k) {
   if (k == 6) { float b = max(ed(abs(p.y - 1.06) - 0.021), ed(abs(x - 0.098) - 0.015) * step(1.08, p.y)); return mix(c, ink(c, vec3(0.80, 0.86, 0.88), 0.36), b); }
   if (k == 7) { vec2 q = vec2(atan(p.x, p.z + 0.001) * 0.17 + p.x * 0.4, p.y) * 26.0; q.x += 0.5 * mod(floor(q.y), 2.0); return mix(c, ink(c, vec3(1.0, 0.76, 0.38), 0.12), ed(length(fract(q) - 0.5) - 0.19)); }
   if (k == 8) { float d = max(x - 0.080, abs(p.y - 0.945) - 0.058); return mix(c, ink(c, vec3(0.75, 0.65, 0.42), 0.10), ed(abs(d) - 0.0028)); }
-  if (k == 9) return mix(c, ink(c, vec3(0.92), 0.24), ed(abs(x - 0.030) - 0.011));
+  if (k == 9) return mix(c, ink(c, vec3(0.92), 0.24), ed(abs(x - 0.030) - 0.011) * step(1.72, p.y));
   if (k == 10) { float r = length(p.xz - vec2(0.0, 0.010)), b = ed(abs(p.y - 1.788) - 0.017) * step(r, 0.20); vec3 t = c * (0.93 + 0.10 * sin(r * 520.0) * sin(atan(p.x, p.z) * 60.0)); return mix(t, ink(c, vec3(0.66, 0.075, 0.045), 0.5), b); }
   return c;
 }
