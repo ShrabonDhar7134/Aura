@@ -108,7 +108,7 @@ AURA gives general information, not medical or safety advice.
 
 ## Deploying
 
-`dist/` is a static site. `vercel.json` and `public/_redirects` make deep links work on Vercel and Netlify. Nothing has been deployed.
+`dist/` is a static site. `vercel.json` and `public/_redirects` make deep links work on Vercel and Netlify. The simplest way is to run `npm run build` and drop the `dist` folder on [Netlify Drop](https://app.netlify.com/drop). The code can stay private. Nothing has been deployed yet.
 
 ## Credits
 
