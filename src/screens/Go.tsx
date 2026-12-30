@@ -5,6 +5,7 @@ import { Headline } from '../components/Headline';
 import { Icon, type IconName } from '../components/Icon';
 import { aqiBand, clockHour, clockMinute, dayName, deg, FAIR, HARD, PROFILES, rulesFor, scoreAll, speed, windows, type ProfileId, type Window } from '../engine';
 import type { Atlas, Pin } from '../places/Atlas';
+import { TAPED } from '../data/cities';
 import { exactSpot } from '../data/locate';
 import { metres, walkable, type Spot } from '../places/geo';
 import { called, candidates, crowd, judge, kindWord, survey, type Pick } from '../places/pick';
@@ -14,7 +15,8 @@ import { choose, type Way } from '../places/route';
 import type { Kind } from '../places/tiles';
 import { useArea, usePicks, useSights, useWays } from '../places/usePlaces';
 import { useCalm } from '../store/hooks';
-import { useStore } from '../store/store';
+import { openCity } from '../store/openCity';
+import { SHOWCASE_BUILD, useStore } from '../store/store';
 import { env, onEnv } from '../world/env';
 import css from './Go.module.css';
 
@@ -58,7 +60,7 @@ export default function Go() {
   const plan = useMemo(() => (weather && win && chosen ? makePlan(weather, profile, chosen, win, mins) : null), [weather, win, chosen, profile, mins]);
 
   const when = win ? `${clockHour(win.start)}${dayName(win.start, now) === 'today' ? '' : ` ${dayName(win.start, now)}`}` : '';
-  const text = area.state === 'loading' ? 'Looking at the map around you.' : area.state === 'failed' ? 'The map did not answer.' : !chosen ? 'Nothing suitable on the map here.' : stay ? 'Best to stay in today.' : indoors ? `Better indoors. Try ${called(chosen.name)}.` : `${SAY[profile]} ${called(chosen.name)}${when && `, ${when}`}.`;
+  const text = area.state === 'loading' ? 'Looking at the map around you.' : area.state === 'failed' ? (SHOWCASE_BUILD ? 'No recorded map for this city.' : 'The map did not answer.') : !chosen ? 'Nothing suitable on the map here.' : stay ? 'Best to stay in today.' : indoors ? `Better indoors. Try ${called(chosen.name)}.` : `${SAY[profile]} ${called(chosen.name)}${when && `, ${when}`}.`;
   const x = win && weather ? weather.hours[Math.floor(win.start)] : null;
   return (
     <div className={css.go}>
@@ -69,7 +71,8 @@ export default function Go() {
             {stay && indoors && `If you must go out, ${called(chosen.name)} is indoors. `}{mins} min {BY_WORD[t.by]}{!way && ', roughly'}. {x.feels !== null && `Feels ${deg(x.feels, units)} then. `}{x.aqi !== null && `${aqiBand(x.aqi).name} air. `}{plan.crowd.word}, by our estimate.
           </p>
         )}
-        {area.state === 'failed' && <button className="btn" onClick={area.again}>Try again</button>}
+        {area.state === 'failed' && !SHOWCASE_BUILD && <button className="btn" onClick={area.again}>Try again</button>}
+        {area.state === 'failed' && SHOWCASE_BUILD && <><p className={css.sum}>This preview carries maps for Chennai and Kolkata. The full site has them everywhere.</p><div className={css.pair}>{TAPED.slice(0, 2).map((c) => <button key={c.id} className="btn" onClick={() => openCity(c)}>Go to {c.name}</button>)}</div></>}
         {area.data && (
           <div className={css.picks} role="group" aria-label={indoors ? 'Indoor places' : t.title}>
             {picks.map((p, i) => (
@@ -87,7 +90,7 @@ export default function Go() {
           <>
             <Layer n={0} label="Getting there">
               <h2>{mins} minutes {BY_WORD[t.by]}</h2>
-              {ways.state === 'failed' && <p className={css.lede}>The route service did not answer, so this time is a rough guess from the distance. <button className="link" onClick={ways.again}>Try again</button></p>}
+              {ways.state === 'failed' && <p className={css.lede}>{SHOWCASE_BUILD ? 'This route is not on the recording' : 'The route service did not answer'}, so this time is a rough guess from the distance. {!SHOWCASE_BUILD && <button className="link" onClick={ways.again}>Try again</button>}</p>}
               {way && <p className={css.lede}>{(way.metres / 1000).toFixed(1)} km. {way.busy !== null && t.by === 'foot' && (way.busy < 0.1 ? 'Almost none of it is beside a main road.' : `About ${Math.round(way.busy * 10) * 10}% of it is beside a main road.`)}</p>}
               {both?.calm && (
                 <div className={css.ways} role="group" aria-label="Which way">
@@ -251,7 +254,7 @@ function There({ x }: { x: Pick }) {
       <h2>What you can see there</h2>
       {see.length > 0 && <ul className={css.see}>{see.map(({ poi, m }) => <li key={poi.id}><b>{poi.name}</b><span>{kindWord(poi.kind)}, {away(m)}</span></li>)}</ul>}
       {sights.state === 'loading' && <p className={css.lede}>Asking Wikipedia about this spot.</p>}
-      {sights.state === 'failed' && <p className={css.lede}>Wikipedia did not answer, so there are no photos right now. <button className="link" onClick={sights.again}>Try again</button></p>}
+      {sights.state === 'failed' && <p className={css.lede}>{SHOWCASE_BUILD ? 'Wikipedia is not on the recording for this spot. The full site asks it live.' : 'Wikipedia did not answer, so there are no photos right now. '}{!SHOWCASE_BUILD && <button className="link" onClick={sights.again}>Try again</button>}</p>}
       {sights.data?.length === 0 && see.length === 0 && <p className={css.lede}>Neither the map nor Wikipedia names anything within a short walk.</p>}
       {!!sights.data?.length && (
         <ul className={css.sights}>

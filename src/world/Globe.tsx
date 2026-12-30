@@ -3,7 +3,7 @@ import { useEffect, useMemo, type RefObject } from 'react';
 import { BufferAttribute, BufferGeometry, LinearFilter, Matrix4, Mesh, Points, Quaternion, RepeatWrapping, ShaderMaterial, SphereGeometry, Texture, TextureLoader, Vector3, type Group } from 'three';
 import { sunAt } from '../engine/light';
 import { clock } from '../store/time';
-import { onTape, taped } from '../data/tape';
+import { onTape, picture } from '../data/tape';
 import { SHOWCASE_BUILD, useStore } from '../store/store';
 import LAND from './land.json';
 import { photo } from './photo';
@@ -37,7 +37,7 @@ function dress(live: boolean) {
   const B = import.meta.env.BASE_URL;
   Promise.all([load(`${B}earth/day.jpg`), load(`${B}earth/night.jpg`)]).then(([d, n]) => { uniforms.uDay.value = d; uniforms.uNight.value = n; uniforms.uPhoto.value = 1; wake(1500); }).catch(() => { asked = false; });
   const day = new Date(Date.now() - 26 * 3_600_000).toISOString().slice(0, 10);
-  if (live) load(taped(LIVE(day))).then((t) => { uniforms.uLive.value = t; uniforms.uFresh.value = 1; photo.day = day; photo.on.forEach((f) => f()); wake(1500); }).catch(() => {});
+  if (live) (SHOWCASE_BUILD ? picture(LIVE(day)).then(load) : load(LIVE(day))).then((t) => { uniforms.uLive.value = t; uniforms.uFresh.value = 1; photo.day = day; photo.on.forEach((f) => f()); wake(1500); }).catch(() => {});
 }
 
 const LIGHT = 'uniform vec3 uSun; uniform float uMix; varying vec3 vN; varying float vRim; float day() { return smoothstep(-.12, .16, dot(vN, uSun)); }';

@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import { readCache, writeCache } from '../data/cache';
 import { CHENNAI } from '../data/cities';
 import { demoWeather } from '../data/demos';
-import { tape } from '../data/tape';
+import { tapeDay } from '../data/tape';
 import { crossCheck, fetchCity } from '../data/forecast';
 import { ApiError } from '../data/openMeteo';
 import { applySim, NO_SIM } from '../data/sim';
@@ -109,7 +109,7 @@ export const useStore = create<Store>()(
           else set({ base: null, weather: null, status: 'loading', error: null, live: true });
           if (hit?.fresh) return;
           try {
-            const got = await fetchCity(city, ctl.signal), w: CityWeather = SHOWCASE_BUILD ? { ...got, recorded: tape.day } : got;
+            const got = await fetchCity(city, ctl.signal), w: CityWeather = SHOWCASE_BUILD ? { ...got, recorded: tapeDay.text } : got;
             if (ctl.signal.aborted) return;
             writeCache(w);
             show(w, { refreshing: false });

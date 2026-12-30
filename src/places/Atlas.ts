@@ -8,10 +8,11 @@ import { along } from './route';
 import { mapColours, mapStyle, photoFade, type Look } from './style';
 import type { AvatarLayer } from './avatar';
 import type { ProfileId } from '../engine';
-import { taped } from '../data/tape';
+import { playBack } from '../data/tape';
 import { SHOWCASE_BUILD } from '../store/store';
 
 gl.setWorkerUrl(workerUrl);
+if (SHOWCASE_BUILD) gl.addProtocol('tape', async (r) => { const { data } = await playBack(decodeURIComponent(r.url.slice(7))); return { data: r.type === 'json' ? JSON.parse(new TextDecoder().decode(data)) : data }; });
 const lineOf = (l: Spot[]) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: l.map((s) => [s.lon, s.lat]) } });
 const NONE = { type: 'FeatureCollection' as const, features: [] };
 
@@ -36,7 +37,7 @@ export class Atlas {
     const style = mapStyle(o.theme);
     style.sources.way = { type: 'geojson', data: NONE }; style.sources.other = { type: 'geojson', data: NONE };
     const space = o.fromSpace && !o.calm;
-    this.map = new gl.Map({ container: el, style, ...(SHOWCASE_BUILD && { transformRequest: (url: string) => ({ url: taped(url) }) }), center: [space ? o.from.lon - 28 : o.from.lon, space ? o.from.lat + 6 : o.from.lat], zoom: space ? 1.4 : 13.6, pitch: space ? 0 : 50, maxPitch: 72, attributionControl: false, canvasContextAttributes: { antialias: true }, cooperativeGestures: true, fadeDuration: o.calm ? 0 : 200, locale: { 'Map.Title': 'Map of the way there' } });
+    this.map = new gl.Map({ container: el, style, ...(SHOWCASE_BUILD && { transformRequest: (url: string) => ({ url: /^https:/.test(url) ? `tape://${encodeURIComponent(url)}` : url }) }), center: [space ? o.from.lon - 28 : o.from.lon, space ? o.from.lat + 6 : o.from.lat], zoom: space ? 1.4 : 13.6, pitch: space ? 0 : 50, maxPitch: 72, attributionControl: false, canvasContextAttributes: { antialias: true }, cooperativeGestures: true, fadeDuration: o.calm ? 0 : 200, locale: { 'Map.Title': 'Map of the way there' } });
     this.map.addControl(new gl.AttributionControl({ compact: true }), 'bottom-left');
     this.map.on('error', () => {});
     this.map.on('moveend', () => this.tidy()); this.map.on('idle', () => this.tidy());

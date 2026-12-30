@@ -120,3 +120,4 @@
   .bring { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
 }
 .map :global(.maplibregl-ctrl-attrib a) { text-decoration: underline; }
+.pair { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
