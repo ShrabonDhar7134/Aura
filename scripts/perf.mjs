@@ -1,11 +1,12 @@
 // Lab measurement on an emulated phone: 4x CPU slowdown, 1.6 Mbps down, 150 ms round trip.
+// The service worker is blocked: its own downloads bypass the throttle and would flatter the numbers.
 // Software rendering makes frame rates meaningless here, so only loading, layout shift and memory are reported.
 // Usage: npm run build && npm run preview, then: node scripts/perf.mjs
 import { chromium } from '@playwright/test';
 const b = await chromium.launch({ ...(process.env.CHROMIUM && { executablePath: process.env.CHROMIUM }), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] });
 const runs = [];
 for (let i = 0; i < 5; i++) {
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const p = await c.newPage(), s = await c.newCDPSession(p);
   await s.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 93_750 });
@@ -19,7 +20,7 @@ for (let i = 0; i < 5; i++) {
     new MutationObserver(() => { if (!window.__v.world && document.querySelector('[data-shown]')) window.__v.world = performance.now(); }).observe(document, { subtree: true, childList: true, attributes: true });
   });
   await p.goto('http://localhost:4173/');
-  await p.waitForTimeout(9000);
+  await p.waitForTimeout(16000);
   runs.push(await p.evaluate(() => ({ ...window.__v, kb: Math.round(performance.getEntriesByType('resource').reduce((a, r) => a + r.transferSize, 0) / 1024) })));
   await c.close();
 }

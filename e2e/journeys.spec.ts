@@ -47,12 +47,12 @@ test('Play My Day runs, changes the headline and pauses', async ({ page }) => {
 test('keyboard only: dial, sun and command menu', async ({ page }) => {
   await open(page);
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox').fill('what if');
+  await page.getByRole('combobox', { name: /^Search/ }).fill('what if');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/move#lab$/);
   await expect(page.locator('#lab')).toBeFocused();
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox').fill('photog');
+  await page.getByRole('combobox', { name: /^Search/ }).fill('photog');
   await page.keyboard.press('Enter');
   const orb = page.getByRole('button', { name: /^Profile: Photographer/ });
   await orb.focus();
@@ -77,7 +77,7 @@ test('every feature is one search away', async ({ page }) => {
   await open(page);
   await page.keyboard.press('Control+k');
   for (const [q, name] of [['play', 'Play my day'], ['simulation', 'What If Lab'], ['duel', 'City Duel'], ['postcard', 'Sky Postcard'], ['journal', 'Sky Journal'], ['umbrella', 'Pack for it'], ['calendar', 'Plan it'], ['golden', 'Light Chaser'], ['ambience', 'Turn sound on'], ['tour', 'Start the guided tour'], ['heatwave', 'Heatwave']] as const) {
-    await page.getByRole('combobox').fill(q);
+    await page.getByRole('combobox', { name: /^Search/ }).fill(q);
     await expect(page.getByRole('option', { name: new RegExp(name) }).first()).toBeVisible();
   }
 });

@@ -1,0 +1,93 @@
+# AURA: the sky, tuned to you
+
+Weather apps show measurements and leave you to work out what to do. AURA answers one question, **"what does today mean for me?"**, in one sentence inside a living 3D sky, and rebuilds its homepage around who is asking.
+
+![Four phone screens: dawn for a runner, night for someone with asthma, the globe, and heavy haze](docs/images/phone.png)
+
+![The Now screen on a laptop at dawn](docs/images/desktop.png)
+
+A student concept for a university User Interface Design capstone, based on PS Vault problem 5.016, a personalised homepage for the Mausam app. It is independent: not affiliated with or endorsed by the India Meteorological Department or any government body.
+
+## Run it
+
+Needs Node 22.12 or newer. There are no keys, accounts or servers.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open the address it prints. With no internet, press **Explore a demo day**, or press Ctrl/Cmd+K and type "demo".
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Type check, then production build into `dist/` |
+| `npm run preview` | Serves the production build on port 4173, with offline mode |
+| `npm test` | Unit tests for the engine, data and palette |
+| `npm run e2e` | Browser tests. Build first, and run `npx playwright install chromium` once |
+| `npm run build:showcase` | A version with demo data only that makes no network calls, in `dist-showcase/` |
+
+## Try this first
+
+1. **Drag the sun.** Light, city, numbers, type and advice all follow.
+2. **Tap the round button at the top right** and change Runner to Asthma. The page reorders itself.
+3. **Press Play my day.** Twenty-four hours in twenty seconds.
+4. **Press Ctrl/Cmd+K** and type "tour" for the three-minute guided version.
+
+## What is in it
+
+| Screen | Purpose |
+|---|---|
+| Now | The answer, its reasons, and layers in your order |
+| Timeline | The day as one ribbon, plus Light Chaser |
+| Breathe | Fly through the air and compare hours |
+| Move | Find a time for an activity, plus the What If Lab |
+| Globe | Search and save cities, plus City Duel |
+| Alerts | Notices worked out from the forecast. Not official warnings |
+| My Aura | Rearrange everything, plus Sky Postcard and Sky Journal |
+
+## How it is built
+
+React, TypeScript, Vite, Three.js through React Three Fiber, Motion and Zustand. Frontend only.
+
+```
+src/data/        Open-Meteo client, validation, cache, demo days
+src/engine/      Scoring, windows, headlines, alerts. Pure functions, no interface code
+src/design/      Sky palette and global styles
+src/world/       The 3D scene. Decorative: everything it shows is also in HTML
+src/store/       Shared state and the clock
+src/components/  Dock, headline, sun arc, command menu, homepage modules
+src/features/    Tour, duel, lab, postcard, journal, calendar, sound
+src/screens/     One file per route
+tests/ e2e/      Unit tests and browser tests
+```
+
+## Documents
+
+- [DESIGN.md](docs/DESIGN.md): problem, personas, flows, tokens and Nielsen's heuristics
+- [DECISIONS.md](docs/DECISIONS.md): what was chosen, what was rejected and why
+- [TESTING.md](docs/TESTING.md): results, limits and a usability test script to run
+- [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): a three-minute presentation
+- [PROGRESS.md](PROGRESS.md): what is done, what is next and known problems
+
+## Data and privacy
+
+Forecast, air quality and city search come from [Open-Meteo](https://open-meteo.com/), licensed CC BY 4.0. Air values are modelled estimates from [CAMS](https://atmosphere.copernicus.eu/), not local station readings, and are shown as **US AQI**, which is not India's national AQI. Pollen for Indian cities is sample data, tagged as such, and never affects advice.
+
+Settings, journal and saved forecasts stay in your browser. Coordinates go to Open-Meteo to fetch a forecast. Your location is requested only when you tap the button, and is rounded to about 1 km.
+
+AURA gives general information, not medical or safety advice.
+
+## Deploying
+
+`dist/` is a static site. `vercel.json` and `public/_redirects` make deep links work on Vercel and Netlify. Nothing has been deployed.
+
+## Credits
+
+Typefaces: Anybody and Instrument Sans, both under the SIL Open Font License. Coastlines: Natural Earth through world-atlas. Sun positions: SunCalc.
+
+No licence has been chosen for this code yet, so all rights stay with the author.

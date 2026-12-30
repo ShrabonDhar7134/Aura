@@ -1,0 +1,34 @@
+# Three-minute demo
+
+**Easiest way:** press Ctrl/Cmd+K, type "tour" and press Enter. It runs itself for three minutes on demo data, and can be paused. Speak over it with the lines below, or drive by hand.
+
+**Beforehand:** open the site once while online, load Clear dawn, choose Runner, go full screen. The demo needs no internet after that.
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00 | Now, untouched | "This is a weather app that starts with the answer. Run before 9. The heat wins after that. Numbers come second." |
+| 0:16 | Play my day | "A whole day in twenty seconds. The light is calculated from the real position of the sun over Chennai." |
+| 0:38 | Drag the sun to noon | "The sun is the time control. The letters get heavier as it gets hotter, and the advice changes." |
+| 0:52 | Change to Asthma | "Same sky, same data, different person. Air rises to the top. That is personalising the answer, not only the layout." |
+| 1:10 | Timeline | "The whole day as one ribbon. Thick means the hour suits you." |
+| 1:28 | Breathe, Heavy haze | "Air quality is hard to imagine, so I made it something you fly through." |
+| 1:44 | Move, What If, Cloudburst | "This is a labelled simulation. The advice is worked out live by the same rules." |
+| 2:08 | Globe, then City Duel | "The city stands on the Earth. Here two cities compete for the same run." |
+| 2:36 | My Aura | "The homepage in miniature. You edit the thing itself." |
+| 2:50 | Now | "It works by keyboard, without motion, without 3D and offline. Questions?" |
+
+## Questions you may get
+
+**Is this live data?** "This is a demo day, and the label says so. The live version uses Open-Meteo." Check live data yourself before claiming more.
+
+**Why not India's AQI?** "It uses different bands and station data. My source is a model with a US index, so I label it that way instead of mixing them."
+
+**How did you choose the weights?** "They are design assumptions, in one file. The bands come from published guidance. Interviews would come next."
+
+**Isn't the 3D just decoration?** "Turn it off in My Aura. The answer, reasons and layers all still work. The 3D makes time and air easier to feel."
+
+**What would you do next?** "Test with five people, then fix whatever stops them answering the first question in five seconds."
+
+**Did you use AI?** Answer truthfully, following your university's policy.
+
+**If something breaks:** press Ctrl/Cmd+K and choose Clear dawn. If 3D fails, the flat sky appears by itself, so carry on.
