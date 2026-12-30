@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { CityPicker } from '../components/CityPicker';
 import { Headline } from '../components/Headline';
 import { Icon } from '../components/Icon';
-import { SAMPLES } from '../data/demos';
+import { TAPED } from '../data/cities';
 import type { City } from '../data/types';
 import { openCity } from '../store/openCity';
 import { useCalm } from '../store/hooks';
@@ -21,7 +21,7 @@ export default function Globe() {
   const timer = useRef(0), [seen, setSeen] = useState(photo.day);
   useEffect(() => { const f = () => setSeen(photo.day); f(); photo.on.add(f); return () => void photo.on.delete(f); }, []);
   const here = weather?.city ?? city;
-  const list = SHOWCASE_BUILD ? [city, ...SAMPLES.map((s) => s.city!)] : saved;
+  const list = SHOWCASE_BUILD ? TAPED : saved;
 
   useEffect(() => {
     stage.pins = list.concat(list.some((c) => c.id === here.id) ? [] : [here]).map((c) => ({ lat: c.lat, lon: c.lon, on: c.id === (flying ?? here).id }));
@@ -44,7 +44,7 @@ export default function Globe() {
       <div className={css.panel} data-solid>
         <CityPicker label="Go to a city" list={list} onPick={fly} action={SHOWCASE_BUILD ? undefined : (c) => { const on = saved.some((x) => x.id === c.id); return <button className={css.pin} aria-pressed={on} onClick={() => toggleSaved(c)} aria-label={on ? `Remove ${c.name} from saved cities` : `Save ${c.name}`}><Icon name={on ? 'close' : 'plus'} size={20} /></button>; }} />
         {!saved.length && !SHOWCASE_BUILD && <p className={css.none}>No saved cities. Search, then press plus to keep one here.</p>}
-        {!SHOWCASE_BUILD && <World onPick={fly} />}
+        <World onPick={fly} />
         <Link to="/globe/duel" className={css.duel}><b>City Duel</b><span>Two skies side by side, one verdict for you</span></Link>
       </div>
     </div>

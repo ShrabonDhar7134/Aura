@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
-import { SAMPLES } from '../data/demos';
+import { TAPED } from '../data/cities';
 import { locate } from '../data/locate';
 import type { City } from '../data/types';
 import { SHOWCASE_BUILD } from '../store/store';
@@ -13,7 +13,7 @@ export function CityPicker({ label, list, onPick, action, here = true }: { label
   const [q, setQ] = useState('');
   const [note, setNote] = useState('');
   const { cities, state } = useCitySearch(q);
-  const shown = q.trim() ? (SHOWCASE_BUILD ? cities.filter((c) => SAMPLES.some((s) => s.city!.id === c.id) || c.id === 'chennai') : cities) : list;
+  const shown = q.trim() ? (SHOWCASE_BUILD ? cities.filter((c) => TAPED.some((t) => t.id === c.id)) : cities) : list;
   const find = () => { setNote('Finding you'); locate().then((c) => { setNote(''); onPick(c); }).catch((e: Error) => setNote(e.message === 'denied' ? 'Location is off for this site. Search for your city instead.' : 'This browser cannot share a location. Search for your city instead.')); };
   return (
     <div>

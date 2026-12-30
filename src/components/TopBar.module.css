@@ -5,4 +5,5 @@
 .status { font-size: 0.8125rem; color: var(--muted); }
 .tools { display: flex; gap: 2px; }
 .tool { width: 46px; height: 48px; display: grid; place-items: center; }
-.bar[data-plate] { background: var(--surface); padding-bottom: 12px; }
+/* Not quite opaque: a solid bar over a WebGL canvas makes Chromium drop the same height from the canvas bottom. */
+.bar[data-plate] { background: color-mix(in srgb, var(--surface) 99%, transparent); padding-bottom: 12px; }

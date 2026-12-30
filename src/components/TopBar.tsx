@@ -14,6 +14,7 @@ export function useStatus(): { text: string; tag: boolean } {
   useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 60_000); return () => clearInterval(id); }, []);
   if (weather && isSim(sim)) return { text: 'Simulation', tag: true };
   if (weather?.source === 'demo') return { text: `Demo scenario: ${findDemo(weather.demoId)?.name}`, tag: true };
+  if (weather?.recorded) return { text: `Recorded ${weather.recorded}`, tag: true };
   if (status === 'loading') return { text: 'Reading the sky', tag: false };
   if (!weather) return { text: error === 'offline' ? 'Offline' : 'Forecast unavailable', tag: false };
   const min = Math.max(0, Math.round((Date.now() - weather.fetchedAt) / 60_000));

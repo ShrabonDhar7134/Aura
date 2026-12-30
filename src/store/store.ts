@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { readCache, writeCache } from '../data/cache';
 import { CHENNAI } from '../data/cities';
 import { demoWeather } from '../data/demos';
+import { tape } from '../data/tape';
 import { crossCheck, fetchCity } from '../data/forecast';
 import { ApiError } from '../data/openMeteo';
 import { applySim, NO_SIM } from '../data/sim';
@@ -77,7 +78,7 @@ interface Actions {
 export type Store = Saved & Session & Actions;
 
 const DEFAULTS: Saved = {
-  profile: 'runner', city: CHENNAI, saved: [CHENNAI], sens: {}, layouts: {}, units: METRIC, motion: 'system', quality: 'auto', trip: [9, 18], welcomed: false, tilt: false, lastDemo: SHOWCASE_BUILD ? 'clear-dawn' : null, bustle: 'usual', paint: 'paper', finds: {},
+  profile: 'runner', city: CHENNAI, saved: [CHENNAI], sens: {}, layouts: {}, units: METRIC, motion: 'system', quality: 'auto', trip: [9, 18], welcomed: false, tilt: false, lastDemo: null, bustle: 'usual', paint: 'paper', finds: {},
 };
 
 let inflight: AbortController | null = null;
@@ -108,7 +109,7 @@ export const useStore = create<Store>()(
           else set({ base: null, weather: null, status: 'loading', error: null, live: true });
           if (hit?.fresh) return;
           try {
-            const w = await fetchCity(city, ctl.signal);
+            const got = await fetchCity(city, ctl.signal), w: CityWeather = SHOWCASE_BUILD ? { ...got, recorded: tape.day } : got;
             if (ctl.signal.aborted) return;
             writeCache(w);
             show(w, { refreshing: false });
@@ -131,7 +132,7 @@ export const useStore = create<Store>()(
         setSim: (sim) => { const { base } = get(); set({ sim, weather: base && applySim(base, sim) }); },
         toggleSaved: (c) => set({ saved: get().saved.some((x) => x.id === c.id) ? get().saved.filter((x) => x.id !== c.id) : [...get().saved, c].slice(-12) }),
         setLayout: (p, l) => { const layouts = { ...get().layouts }; if (l) layouts[p] = l; else delete layouts[p]; set({ layouts }); },
-        resetAll: () => { set({ ...DEFAULTS, welcomed: true }); void (SHOWCASE_BUILD ? get().loadDemo('clear-dawn') : get().loadCity(DEFAULTS.city)); },
+        resetAll: () => { set({ ...DEFAULTS, welcomed: true }); void get().loadCity(DEFAULTS.city); },
       };
     },
     {

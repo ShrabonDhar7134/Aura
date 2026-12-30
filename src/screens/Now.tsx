@@ -12,7 +12,7 @@ import { Ask } from '../features/Ask';
 import { WhereTo } from '../features/WhereTo';
 import { FieldScene } from '../features/FieldScene';
 import { useAdvice, useCalm } from '../store/hooks';
-import { layoutFor, SHOWCASE_BUILD, useStore } from '../store/store';
+import { layoutFor, useStore } from '../store/store';
 import { goLive, jumpTo, pausePlay, play, playFromStart } from '../store/time';
 import { stage, wake } from '../world/stage';
 import css from './Now.module.css';
@@ -56,7 +56,7 @@ export default function Now({ onHero }: { onHero: (visible: boolean) => void }) 
         {weather && (
           <>
             <FieldScene />
-            {!SHOWCASE_BUILD && <WhereTo />}
+            <WhereTo />
             <ol className={css.strata} aria-label="Your weather, most important first">
               <AnimatePresence mode="popLayout" initial={false}>
                 {slots.map((s, i) => (

@@ -4,7 +4,7 @@ import { Headline } from '../components/Headline';
 import { Sheet } from '../components/Sheet';
 import { DEMOS, demoWeather, SAMPLES } from '../data/demos';
 import { readCache, writeCache } from '../data/cache';
-import { KNOWN_CITIES } from '../data/cities';
+import { KNOWN_CITIES, TAPED } from '../data/cities';
 import { fetchCity } from '../data/forecast';
 import type { City, CityWeather } from '../data/types';
 import { clockHour, deg, PROFILES, rank, rulesFor, scoreAll, speed, windows } from '../engine';
@@ -22,7 +22,7 @@ const sampleOf = (c: City) => SAMPLES.find((s) => s.city!.id === c.id);
 export default function Duel() {
   const { weather, profile, sens, units, hour, saved } = useStore();
   const calm = useCalm();
-  const demo = weather?.source === 'demo' || SHOWCASE_BUILD;
+  const demo = weather?.source === 'demo';
   const [other, setOther] = useState<CityWeather | null>(null);
   const [want, setWant] = useState<City>(() => { const here = useStore.getState().weather?.city.id; return KNOWN_CITIES.find((c) => c.id === (here === 'delhi' ? 'london' : 'delhi'))!; });
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -108,7 +108,7 @@ export default function Duel() {
       </div>
       <Sheet open={pick} onClose={() => setPick(false)} label="Choose a rival city">
         <h2>Who are we up against?</h2>
-        <div className={css.pick}><CityPicker here={false} label="Rival city" list={demo ? SAMPLES.map((s) => s.city!).filter((c) => c.id !== weather.city.id) : [...saved, ...KNOWN_CITIES].filter((c, i, all) => c.id !== weather.city.id && all.findIndex((x) => x.id === c.id) === i).slice(0, 8)} onPick={(c) => { setWant(c); setPick(false); }} /></div>
+        <div className={css.pick}><CityPicker here={false} label="Rival city" list={demo ? SAMPLES.map((s) => s.city!).filter((c) => c.id !== weather.city.id) : [...(SHOWCASE_BUILD ? TAPED : [...saved, ...KNOWN_CITIES])].filter((c, i, all) => c.id !== weather.city.id && all.findIndex((x) => x.id === c.id) === i).slice(0, 8)} onPick={(c) => { setWant(c); setPick(false); }} /></div>
       </Sheet>
     </div>
   );

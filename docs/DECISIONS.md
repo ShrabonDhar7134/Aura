@@ -69,6 +69,30 @@ The reasons and sources are in [PLAN_V2.md](PLAN_V2.md).
 
 **Taste skill: read, not installed.** Its advice was useful, but it adds a hook that runs commands, which this project does not need.
 
+## Version 3
+
+**A second weather source.** Open-Meteo has a daily limit per network address and it was reached during development. MET Norway takes over by itself, and otherwise checks the first forecast. It has no gusts, visibility or rain chance for India, so those are left blank, never filled in.
+
+**No score without a temperature.** An hour with no temperature used to look easy, because nothing counted against it. It now gets no score.
+
+**Now names the best hour, not the start of a good stretch.** Now said 5 AM while Go and Move said 6 AM. One app must give one answer.
+
+**Go takes a place in the dock, and Move goes into More.** "Where do I go and how?" is asked more often than "find me a slot". The dock has the same number of items as before.
+
+**Places are read from map tiles, not a search service.** Tiles are cached, need no key and are built to be downloaded. The shared Overpass server asks apps not to depend on it.
+
+**Google is a link, not a source.** Directions, live crowds, Street View and Google Earth open in Google's own apps, with no key and no copied data.
+
+**Sentinel-2 from 2016, not newer.** Newer years of the same mosaic do not allow commercial use, and mixing licences would be a trap for later.
+
+**The Earth shows the day before.** Today's satellite passes are still being flown. In polar night there is no photograph, so the older map shows through.
+
+**The people are made in code.** `scripts/cast/people.py` models them, so they belong to this project. Their movements are KayKit clips (CC0).
+
+**The preview replays a recording.** It cannot reach the internet, so it plays back one real session from 30 December 2026 and says so. It carries maps for Chennai and Kolkata only.
+
+**A header that is 99% opaque.** A solid bar over a 3D canvas made Chromium drop the same height from the bottom of the canvas.
+
 ## Left out on purpose
 
 - Push notifications: need a server and permission people rarely want to give.

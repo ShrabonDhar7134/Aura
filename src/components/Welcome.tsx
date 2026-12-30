@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SAMPLES } from '../data/demos';
-import { KNOWN_CITIES } from '../data/cities';
+import { KNOWN_CITIES, TAPED } from '../data/cities';
 import { PROFILE_IDS, PROFILES } from '../engine';
 import { openCity } from '../store/openCity';
 import { SHOWCASE_BUILD, useStore } from '../store/store';
@@ -27,7 +26,7 @@ export function Welcome() {
         ) : (
           <>
             <h2 tabIndex={-1} ref={(el) => el?.focus()}>Where are you?</h2>
-            <CityPicker label="Your city" list={SHOWCASE_BUILD ? [city, ...SAMPLES.map((s) => s.city!)] : KNOWN_CITIES.slice(0, 6)} onPick={(c) => { openCity(c); done(); scrollTo(0, 0); }} />
+            <CityPicker label="Your city" list={SHOWCASE_BUILD ? TAPED : KNOWN_CITIES.slice(0, 6)} onPick={(c) => { openCity(c); done(); scrollTo(0, 0); }} />
             <p className={css.foot}><button className="link" onClick={() => setStep(0)}>Back</button><button className="btn" onClick={done}>Stay in {city.name}</button></p>
           </>
         )}

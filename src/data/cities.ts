@@ -38,6 +38,9 @@ export const KNOWN_CITIES: City[] = [
   c('sydney', 'Sydney', 'Australia', -33.8688, 151.2093),
 ];
 
+/** Cities on the preview's recording. Chennai and Kolkata also carry their maps. */
+export const TAPED = ['chennai', 'kolkata', 'bengaluru', 'delhi', 'leh', 'london', 'tokyo', 'reykjavik'].map((id) => KNOWN_CITIES.find((x) => x.id === id)!);
+
 const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export function searchKnown(q: string): City[] {

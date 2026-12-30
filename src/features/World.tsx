@@ -3,7 +3,8 @@ import { fetchWorld, type Now } from '../data/around';
 import type { City } from '../data/types';
 import { deg, speed } from '../engine';
 import { useLoad } from '../places/usePlaces';
-import { useStore } from '../store/store';
+import { tape } from '../data/tape';
+import { SHOWCASE_BUILD, useStore } from '../store/store';
 import css from './World.module.css';
 
 /** Live weather for cities across the world, extremes first. Tap one to fly there. */
@@ -20,7 +21,7 @@ export function World({ onPick }: { onPick: (c: City) => void }) {
       <ul>{rows.map(([n, x, k]) => <li key={n}><button onClick={() => onPick(x.city)}><span>{n}</span><b>{x.city.name}</b><em>{show(x, k)}</em></button></li>)}</ul>
       {all && <ul>{[...w.list].sort((a, b) => b.temp - a.temp).map((x) => <li key={x.city.id}><button onClick={() => onPick(x.city)}><span>{x.city.region.split(', ').at(-1)}</span><b>{x.city.name}</b><em>{deg(x.temp, units)}</em></button></li>)}</ul>}
       <button className="link" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show less' : `All ${w.list.length} places`}</button>
-      <p className={css.note}>Of these {w.list.length} places only. Live from {w.source === 'open-meteo' ? 'Open-Meteo' : 'MET Norway'}.</p>
+      <p className={css.note}>Of these {w.list.length} places only. {SHOWCASE_BUILD ? `Recorded on ${tape.day}` : 'Live'} from {w.source === 'open-meteo' ? 'Open-Meteo' : 'MET Norway'}.</p>
     </section>
   );
 }

@@ -19,7 +19,7 @@ export function WhereTo() {
     <section ref={box} className={css.where} aria-labelledby="where">
       <h2 id="where">{ASK[profile] ?? `Places for ${PROFILES[profile].noun}`}</h2>
       {area.state === 'loading' && <p role="status">Looking around {city.name}.</p>}
-      {area.state === 'failed' && <p>The map did not arrive. <button className="link" onClick={area.again}>Try again</button></p>}
+      {area.state === 'failed' && <p>The map for {city.name} did not arrive. <button className="link" onClick={area.again}>Try again</button></p>}
       {area.data && !list.length && <p>Nothing on the map near the centre of {city.name} suits this yet. Go lets you search for a place yourself.</p>}
       <ol>{list.map((x) => <li key={x.id}><b>{called(x.name).replace(/^the (.)/, (_, c: string) => c.toUpperCase())}</b><span>{kindWord(x.kind)}, {walkable(x.m)}{x.reasons[0] && `. ${x.reasons[0]}`}.</span></li>)}</ol>
       <Link className="btn" to="/go"><Icon name="go" size={20} />See the way there</Link>

@@ -12,12 +12,13 @@ Last updated 30 December 2026.
   - [x] Playable posters in place of the plain layers
   - [x] "Can I...?" with twelve questions
   - [x] City paint and street life options
+- [x] Version 3, planned in `docs/PLAN_V3.md`: live data with a backup, Go, animated cast, 3D sets, satellite Earth
 - [x] Unit, browser, accessibility, contrast, offline and loading tests
 - [x] Documentation
 
 ## Next, in this order
 
-1. Run it online and confirm live weather arrives. **Untested.**
+1. Check Open-Meteo's extra fields and Wikipedia photos from your own connection. This server's shared address was refused for most of the work.
 2. Try it on your own phone, including Film my day. **Untested.**
 3. Run the usability test in `docs/TESTING.md` and fix what it finds.
 4. Replace the assumed personas with interview findings.
@@ -26,8 +27,11 @@ Last updated 30 December 2026.
 ## Known problems
 
 - The 3D code is large. The city appears about 5.4 s in on a slow connection, after the answer.
-- Timeline, Breathe, Move, Globe and Alerts kept their version 1 look. Now and Explore are livelier than they are.
-- The city is generic. It does not look like Chennai or any other real place.
+- Timeline, Move and Alerts kept their version 1 look.
+- The toy city on Now is generic. Go shows the real one.
+- Crowding is an estimate. No free live source was found.
+- Small towns may have few places on the map. Go says so and offers a search.
+- The map engine is about 270 KB compressed, and loads only when Go is opened.
 - Pollen for India is sample data, because no open source was found for it.
 - Profile weights and the "Can I...?" rules are judgement, not research.
 - On a very small phone, the dock covers a noticeable part of the screen while time is being moved.

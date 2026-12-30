@@ -61,6 +61,8 @@ export interface CityWeather {
   airMissing: boolean;
   /** Demo scenarios freeze the clock at this hour. */
   frozenNow?: number;
+  /** Set in the offline preview: real data, recorded on this day. */
+  recorded?: string;
 }
 
 /** Offsets applied by the What If Lab. */

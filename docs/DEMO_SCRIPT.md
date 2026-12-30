@@ -2,7 +2,7 @@
 
 **Easiest way:** press Ctrl/Cmd+K, type "tour" and press Enter. It runs itself for three minutes on demo data, and can be paused. Speak over it with the lines below, or drive by hand.
 
-**Beforehand:** open the site once while online, load Clear dawn, choose Runner, go full screen. The demo needs no internet after that.
+**Beforehand:** open the site once while online, load Clear dawn, choose Runner, go full screen. The tour needs no internet after that. Go needs a connection the first time you open a place.
 
 | Time | Show | Say |
 |---|---|---|
@@ -13,6 +13,7 @@
 | 1:06 | Explore: tap a tower, then Fireworks | "Everything here answers, with one fact from the forecast. The people and cars are imagined." |
 | 1:22 | Timeline | "The whole day as one ribbon. Thick means the hour suits you." |
 | 1:36 | Breathe, Heavy haze | "Air quality is hard to imagine, so I made it something you fly through." |
+| 1:45 | Go, then Follow the way | "A real park, a real route, and what to carry. The crowd level is our estimate, and it says so." |
 | 1:50 | Move, What If, Cloudburst | "This is a labelled simulation. The advice is worked out live by the same rules." |
 | 2:10 | Globe, then City Duel | "The city stands on the Earth. Here two cities compete for the same run." |
 | 2:36 | My Aura | "The homepage in miniature. You edit the thing itself." |
@@ -20,7 +21,7 @@
 
 ## Questions you may get
 
-**Is this live data?** "This is a demo day, and the label says so. The live version uses Open-Meteo." Check live data yourself before claiming more.
+**Is this live data?** "The tour uses a labelled demo day. The site itself is live: Open-Meteo, checked against MET Norway." Open it once beforehand and read the source line at the bottom of Now.
 
 **Why not India's AQI?** "It uses different bands and station data. My source is a model with a US index, so I label it that way instead of mixing them."
 

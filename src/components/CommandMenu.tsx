@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { SCREENS } from '../app/routes';
-import { searchKnown } from '../data/cities';
-import { DEMOS, SAMPLES } from '../data/demos';
+import { searchKnown, TAPED } from '../data/cities';
+import { DEMOS } from '../data/demos';
 import { searchPlaces } from '../data/openMeteo';
 import type { City } from '../data/types';
 import { PROFILE_IDS, PROFILES } from '../engine';
@@ -79,7 +79,7 @@ export function CommandMenu() {
     // Names beat hints: "what if" means the lab, not a screen that mentions it.
     const rank = (c: Cmd) => (c.name.toLowerCase().includes(f) ? 0 : 1);
     const found = f ? all.filter((c) => `${c.name} ${c.hint ?? ''} ${c.words ?? ''} ${c.group}`.toLowerCase().includes(f)).sort((a, b) => rank(a) - rank(b)) : all;
-    const places = (SHOWCASE_BUILD ? (f ? cities.filter((c) => SAMPLES.some((s) => s.city!.id === c.id)) : []) : f ? cities : saved).map(city);
+    const places = (SHOWCASE_BUILD ? (f ? cities.filter((c) => TAPED.some((t) => t.id === c.id)) : []) : f ? cities : saved).map(city);
     return [...places, ...found];
   }, [q, cities, saved, weather, paused, sound, go, loadDemo, leaveDemo, set]);
 
@@ -112,7 +112,7 @@ export function CommandMenu() {
               </div>
             );
           })}
-          <p className={css.end} role="status">{SHOWCASE_BUILD && q ? 'City search needs the full site. This preview runs on demo data.' : state === 'searching' ? 'Looking further afield' : state === 'offline' ? 'Offline, so only well-known cities are listed.' : q && !cmds.length ? `Nothing matches "${q}". Check the spelling, or try a larger town nearby.` : ''}</p>
+          <p className={css.end} role="status">{SHOWCASE_BUILD && q ? 'City search needs the full site. This preview replays a recording of eight cities.' : state === 'searching' ? 'Looking further afield' : state === 'offline' ? 'Offline, so only well-known cities are listed.' : q && !cmds.length ? `Nothing matches "${q}". Check the spelling, or try a larger town nearby.` : ''}</p>
         </div>
       </div>
     </Sheet>
