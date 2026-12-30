@@ -31,7 +31,7 @@ export function ProfileDial() {
     setFocus(p);
     menu.current?.querySelector<HTMLElement>(`[data-p=${p}]`)?.focus();
   };
-  const angle = 9 + PROFILE_IDS.indexOf(focus) * 17.5;
+  const angle = 7 + PROFILE_IDS.indexOf(focus) * 19;
   return (
     <div className={css.dial} data-open={open || undefined} data-solid>
       <div className={css.shade} onClick={close} />
@@ -39,7 +39,7 @@ export function ProfileDial() {
         <span className={css.shadow} aria-hidden="true" />
         {PROFILE_IDS.map((p, i) => (
           <button key={p} data-p={p} role="menuitemradio" aria-checked={p === profile} tabIndex={p === focus ? 0 : -1} className={css.ray} data-focus={p === focus || undefined}
-            style={{ '--a': `${9 + i * 17.5}deg`, '--i': i } as React.CSSProperties} onClick={() => pick(p)} onPointerEnter={() => setFocus(p)} onFocus={() => setFocus(p)}>
+            style={{ '--a': `${7 + i * 19}deg`, '--i': i } as React.CSSProperties} onClick={() => pick(p)} onPointerEnter={() => setFocus(p)} onFocus={() => setFocus(p)}>
             <span>{PROFILES[p].name}</span>
           </button>
         ))}

@@ -11,15 +11,19 @@ import css from './Modules.module.css';
 import { PackArt } from './PackArt';
 
 export interface Ctx { w: CityWeather; h: number; u: Units; size: Size }
-interface Part { value: ReactNode; note: string; art: ReactNode; extra?: ReactNode }
+interface Part { value: ReactNode; note: string; art: ReactNode }
 
 const dayOf = (w: CityWeather, h: number) => w.hours.slice(Math.floor(h / 24) * 24, Math.floor(h / 24) * 24 + 24);
 const gone: Part = { value: 'No data', note: 'This is missing from the forecast, so AURA leaves it out of the advice.', art: null };
 const pt = (n: number) => n.toFixed(1);
 
-/** Smooth path through points. */
+/** Smooth path through points (Catmull-Rom), without the stair-steps of simple easing. */
 function curvePath(p: [number, number][]): string {
-  return p.map(([x, y], i) => { if (!i) return `M${pt(x)} ${pt(y)}`; const [a, b] = p[i - 1]!; const m = (a + x) / 2; return `C${pt(m)} ${pt(b)} ${pt(m)} ${pt(y)} ${pt(x)} ${pt(y)}`; }).join('');
+  return p.map(([x, y], i) => {
+    if (!i) return `M${pt(x)} ${pt(y)}`;
+    const a = p[i - 1]!, z = p[Math.max(0, i - 2)]!, n = p[Math.min(p.length - 1, i + 1)]!;
+    return `C${pt(a[0] + (x - z[0]) / 6)} ${pt(a[1] + (y - z[1]) / 6)} ${pt(x - (n[0] - a[0]) / 6)} ${pt(y - (n[1] - a[1]) / 6)} ${pt(x)} ${pt(y)}`;
+  }).join('');
 }
 
 function heat({ w, h, u, size }: Ctx, x: Hour): Part {
@@ -69,8 +73,8 @@ function air({ size }: Ctx, x: Hour): Part {
     <li><b>{name}</b><span>{v === null ? 'No data' : `${Math.round(v)} µg/m³`}</span><i style={{ '--v': v === null ? 0 : Math.min(1, v / max) } as React.CSSProperties} /></li>
   );
   return {
-    value: Math.round(x.aqi), note: `US AQI, ${b.name.toLowerCase()}. A modelled estimate, not a local station.`, art: <AirRing aqi={x.aqi} big={size === 'l'} />,
-    extra: size === 'l' && <ul className={css.bars}>{bar('PM2.5', x.pm25, 150)}{bar('PM10', x.pm10, 250)}{bar('Ozone', x.o3, 240)}{bar('NO₂', x.no2, 200)}</ul>,
+    value: Math.round(x.aqi), note: `US AQI, ${b.name.toLowerCase()}. A modelled estimate, not a local station.`, 
+    art: <div className={css.air}><AirRing aqi={x.aqi} big={size === 'l'} />{size !== 's' && <ul className={css.bars}>{bar('PM2.5', x.pm25, 150)}{bar('PM10', x.pm10, 250)}{bar('Ozone', x.o3, 240)}{bar('NO₂', x.no2, 200)}</ul>}</div>,
   };
 }
 
@@ -87,7 +91,7 @@ function uv({ w, h, size }: Ctx, x: Hour): Part {
     art: (
       <svg viewBox="0 0 300 150" className={size === 'l' ? css.fanBig : css.fan} aria-hidden="true">
         {rays.map((y) => {
-          const t = Math.PI * (1 - (y.h % 24 - 5) / 14), len = 34 + ((y.uv ?? 0) / 12) * 104, on = y.h === h;
+          const t = Math.PI * (1 - (y.h % 24 - 5) / 14), len = 34 + ((y.uv ?? 0) / Math.max(6, max)) * 104, on = y.h === h;
           return <path key={y.h} d={`M${150 + Math.cos(t) * 26} ${146 - Math.sin(t) * 26}L${150 + Math.cos(t) * len} ${146 - Math.sin(t) * len}`} stroke={on ? 'var(--ink)' : (y.uv ?? 0) >= 3 ? 'var(--accent)' : 'var(--line)'} strokeWidth={on ? 9 : 6} strokeLinecap="round" className={css.sweep} />;
         })}
         <path d="M132 146a18 18 0 0 1 36 0z" fill="var(--ink)" />
@@ -154,7 +158,11 @@ function rain({ w, h }: Ctx, x: Hour): Part {
 
 function humidity(_: Ctx, x: Hour): Part {
   if (x.humidity === null) return gone;
-  return { value: `${Math.round(x.humidity)}%`, note: x.humidity > 75 ? 'Damp air. Sweat dries slowly.' : x.humidity < 35 ? 'Dry air.' : 'Easy humidity.', art: <span className={css.mist} style={{ '--v': x.humidity / 100 } as React.CSSProperties} aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</span> };
+  return { value: `${Math.round(x.humidity)}%`, note: x.humidity > 75 ? 'Damp air. Sweat dries slowly.' : x.humidity < 35 ? 'Dry air.' : 'Easy humidity.', art: (
+    <svg viewBox="0 0 200 80" className={css.wide} preserveAspectRatio="none" aria-hidden="true">
+      {[0, 1, 2].map((i) => { const y = 78 - (x.humidity! / 100) * 66 + i * 9; return <path key={i} d={`M0 ${y}q12 -7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V80H0Z`} transform={`translate(${-i * 9} 0) scale(1.12 1)`} fill="var(--accent)" opacity={0.28 + i * 0.16} className={css.sweep} />; })}
+    </svg>
+  ) };
 }
 
 function pollen(): Part {
@@ -239,7 +247,6 @@ export function Module({ id, ...c }: Ctx & { id: ModuleId }) {
         <h2>{MODULE_NAMES[id]}</h2>
         <p className={`num ${css.value}`} data-words={WORDY.includes(id) || typeof p.value === 'string' && p.value.length > 8 || undefined}>{p.value}</p>
         <p className={css.note}>{p.note}</p>
-        {p.extra}
       </div>
       {p.art && <div className={css.art}>{p.art}</div>}
     </div>

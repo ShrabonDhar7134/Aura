@@ -116,7 +116,7 @@ export function themeAt(s: SkyInput): Theme {
 /** Strata under the city: the surface tinted a little further with each layer. */
 export const STRATA = 6;
 export function strata(t: Frame): Lab[] {
-  return Array.from({ length: STRATA }, (_, i) => mix(mix(t.surface, t.horizon, i % 2 ? 0.1 : 0.03), t.ink, i * 0.012));
+  return Array.from({ length: STRATA }, (_, i) => mix(mix(t.surface, t.horizon, i % 2 ? 0.2 : 0.05), t.ink, i * 0.0125));
 }
 
 /** How wet and how hazy the sky should look, from data. Missing values add nothing. */

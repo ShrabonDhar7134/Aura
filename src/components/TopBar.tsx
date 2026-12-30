@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { DEMOS } from '../data/demos';
+import { useLocation } from 'react-router';
+import { findDemo } from '../data/demos';
 import { isSim } from '../data/sim';
 import { useCalm } from '../store/hooks';
 import { useStore } from '../store/store';
@@ -12,7 +13,7 @@ export function useStatus(): { text: string; tag: boolean } {
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 60_000); return () => clearInterval(id); }, []);
   if (weather && isSim(sim)) return { text: 'Simulation', tag: true };
-  if (weather?.source === 'demo') return { text: `Demo scenario: ${DEMOS.find((d) => d.id === weather.demoId)?.name}`, tag: true };
+  if (weather?.source === 'demo') return { text: `Demo scenario: ${findDemo(weather.demoId)?.name}`, tag: true };
   if (status === 'loading') return { text: 'Reading the sky', tag: false };
   if (!weather) return { text: error === 'offline' ? 'Offline' : 'Forecast unavailable', tag: false };
   const min = Math.max(0, Math.round((Date.now() - weather.fetchedAt) / 60_000));
@@ -21,17 +22,18 @@ export function useStatus(): { text: string; tag: boolean } {
 }
 
 export function TopBar() {
-  const { weather, city, set, paused } = useStore();
+  const { weather, city, set, paused, sound } = useStore();
   const calm = useCalm();
   const st = useStatus();
   return (
-    <header className={css.bar}>
+    <header className={css.bar} data-plate={useLocation().pathname === '/globe/duel' || undefined}>
       <button className={css.city} onClick={() => set({ panel: 'command' })} aria-label={`${(weather?.city ?? city).name}. ${st.text}. Change city`}>
         <b>{(weather?.city ?? city).name}</b>
         <span className={st.tag ? 'tag' : css.status}>{st.text}</span>
       </button>
       <div className={css.tools}>
         {!calm && <button className={css.tool} onClick={() => set({ paused: !paused })} aria-pressed={paused} aria-label={paused ? 'Let the sky move' : 'Hold the sky still'} title={paused ? 'Let the sky move' : 'Hold the sky still'}><Icon name={paused ? 'play' : 'pause'} /></button>}
+        {sound && <button className={css.tool} onClick={() => set({ sound: false })} aria-label="Turn sound off" title="Turn sound off"><Icon name="sound" /></button>}
         <button className={css.tool} onClick={() => set({ panel: 'command' })} aria-label="Search everything" aria-keyshortcuts="Control+K Meta+K" title="Search everything (Ctrl K)"><Icon name="search" /></button>
         <ProfileDial />
       </div>

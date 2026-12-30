@@ -86,7 +86,7 @@ function Skyline() {
   const n = () => (r = (r * 16807) % 2147483647) / 2147483647;
   const row = (k: number) => {
     let x = -10, d = '';
-    while (x < 1010) { const w = 26 + n() * 40, mid = Math.exp(-(((x - 640) / 170) ** 2)), h = 24 + n() * 46 + mid * (60 + n() * 130) * k; d += `M${x} 300v${-h}h${w}v${h}z`; x += w + 3; }
+    while (x < 1010) { const w = 15 + n() * 20, mid = Math.exp(-(((x - 640) / 170) ** 2)), h = 16 + n() * 32 + mid * (40 + n() * 90) * k; d += `M${x} 300v${-h}h${w}v${h}z`; x += w + 2; }
     return d;
   };
   const [far, near] = [row(1), row(0.6)];

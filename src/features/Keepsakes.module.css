@@ -1,0 +1,18 @@
+.card { display: grid; gap: 28px 64px; align-items: center; }
+.card canvas { width: min(100%, 420px); height: auto; margin-inline: auto; box-shadow: 0 14px 40px rgb(0 0 0 / 0.22); rotate: -1.4deg; transition: rotate 400ms var(--ease); }
+.card canvas:hover { rotate: 0deg; }
+.card p, .journal > div:first-child > p { margin-top: 12px; max-width: 50ch; color: var(--muted); }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.note { color: var(--muted); } .note:empty { display: none; }
+.journal { display: grid; gap: 24px; }
+.feel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; max-width: 520px; }
+.feel button { font-weight: 600; font-size: 0.9375rem; padding: 4px 4px 10px; border-bottom: 4px solid transparent; }
+.feel svg { width: 100%; margin-bottom: 8px; transition: transform var(--quick) var(--ease); }
+.feel button:active svg { transform: scale(0.94); }
+.feel [aria-pressed='true'] { border-color: var(--accent); }
+.quilt { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); grid-auto-flow: dense; }
+.quilt [data-feel='lovely'] { grid-column: span 2; grid-row: span 2; }
+.quilt button { display: block; width: 100%; } .quilt svg { width: 100%; height: 100%; }
+.quilt button:focus-visible, .quilt button[aria-expanded='true'] { position: relative; z-index: 1; outline: 4px solid var(--ink); outline-offset: -4px; }
+.open { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+@media (min-width: 900px) { .card { grid-template-columns: 5fr 6fr; } .journal { grid-template-columns: 5fr 7fr; } .journal > div:last-child { grid-column: 2; } }

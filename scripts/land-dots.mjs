@@ -5,7 +5,9 @@ import { feature } from 'topojson-client';
 
 const topo = JSON.parse(fs.readFileSync(new URL('../node_modules/world-atlas/land-110m.json', import.meta.url)));
 const land = feature(topo, topo.objects.land);
-const polys = (land.features ?? [land]).flatMap((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates));
+const polys = (land.features ?? [land]).flatMap((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates))
+  // Fiji straddles the date line; unrolled, it would draw a false strip around the world.
+  .filter((p) => { const x = p[0].map((c) => c[0]), y = p[0].map((c) => c[1]); return !(Math.max(...x) - Math.min(...x) > 300 && Math.max(...y) - Math.min(...y) < 8); });
 const inRing = (r, x, y) => {
   let hit = false;
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) {

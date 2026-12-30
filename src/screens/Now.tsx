@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon';
 import { Module } from '../components/modules/Modules';
 import { SunArc } from '../components/SunArc';
 import { DEMOS } from '../data/demos';
-import { dayLight, reasonFor, type FactorId, type ModuleId } from '../engine';
+import { dayLight, PROFILES, reasonFor, type FactorId, type ModuleId } from '../engine';
 import { useAdvice, useCalm } from '../store/hooks';
 import { layoutFor, useStore } from '../store/store';
 import { goLive, jumpTo, pausePlay, play, playFromStart } from '../store/time';
@@ -17,7 +17,8 @@ const GROW = { l: 3.2, m: 1.9, s: 1 } as const;
 
 export default function Now({ onHero }: { onHero: (visible: boolean) => void }) {
   const store = useStore();
-  const { weather, status, profile, units, hour } = store;
+  const { weather, status, profile, units, hour, welcomed, live } = store;
+
   const advice = useAdvice();
   const calm = useCalm();
   const sky = useRef<HTMLElement>(null);
@@ -43,6 +44,7 @@ export default function Now({ onHero }: { onHero: (visible: boolean) => void }) 
         <div className={css.say}>
           <Headline text={text} focusId="title" />
           {advice && <Because ids={advice.because} />}
+          {!welcomed && advice && live && <p className={css.intro}>Answering for {profile === 'asthma' ? 'someone with asthma' : `a ${PROFILES[profile].name.toLowerCase()}`} in {weather!.city.name}. <button className="link" onClick={() => store.set({ panel: 'welcome' })}>Change</button></p>}
           {!weather && status === 'error' && <Trouble />}
         </div>
         <div className={css.arc}><SunArc /></div>

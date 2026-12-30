@@ -45,3 +45,4 @@
   .stratum { padding-block: 40px 46px; }
 }
 @media (max-height: 620px) { .hero { height: auto; min-height: 520px; } }
+.intro { margin-top: 4px; font-size: 0.9375rem; }

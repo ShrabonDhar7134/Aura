@@ -1,0 +1,16 @@
+.grid { display: grid; gap: 26px 56px; margin-top: 24px; }
+.trip { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.trip legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+.trip label { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+.trip select { min-height: 46px; border: 0; border-bottom: 2.5px solid var(--ink); background: var(--bg); color: var(--ink); font-weight: 600; padding: 0 6px; }
+.muted { color: var(--muted); margin: 10px 0 18px; max-width: 48ch; }
+.two { display: grid; gap: 44px 72px; }
+.two h3 { font-size: 1.25rem; margin-top: 30px; }
+.cities li { display: flex; border-bottom: 1px solid var(--line); }
+.cities button:first-child { flex: 1; min-height: 52px; text-align: left; color: var(--muted); } .cities b { color: var(--ink); margin-right: 8px; }
+.x { width: 48px; display: grid; place-items: center; }
+.demos { margin: 6px 0 14px; } .demos li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; } .demos span { color: var(--muted); }
+.demos [aria-pressed='true'] { text-decoration-thickness: 5px; }
+.limits { display: grid; gap: 12px; margin: 20px 0 30px; max-width: 74ch; }
+.reset { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+@media (min-width: 900px) { .grid, .two { grid-template-columns: 1fr 1fr; } }

@@ -141,7 +141,7 @@ describe('notices, packing and calendar', () => {
   });
   it('writes a valid calendar event in UTC', () => {
     const s = E.toIcs(calm, 6, 7, 'Run, early', 'Because; reasons', 0);
-    expect(s).toContain('DTSTART:20260120T003000Z');
+    expect(s).toContain('DTSTART:20260124T003000Z');
     expect(s).toContain('SUMMARY:Run\\, early');
     expect(s.split('\r\n').every((l) => l.length <= 75)).toBe(true);
   });

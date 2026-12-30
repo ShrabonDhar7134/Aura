@@ -1,0 +1,27 @@
+.sentence { font: 400 clamp(1.9rem, 7.6vw, 3.75rem)/1.3 var(--display); font-variation-settings: 'wght' 480, 'wdth' 84; text-wrap: balance; }
+.pick { position: relative; display: inline-block; background: linear-gradient(var(--accent), var(--accent)) 0 92% / 100% 0.09em no-repeat; font-variation-settings: 'wght' 680, 'wdth' 90; transition: background-size var(--quick); }
+.pick:hover { background-size: 100% 0.16em; }
+.pick select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 44px; opacity: 0; cursor: pointer; font-size: 1rem; }
+.pick:focus-within { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+.road { position: relative; margin: 34px calc(var(--gutter) * -1) 0; height: 210px; }
+.road svg { width: 100%; height: 178px; }
+.flag { position: absolute; width: 48px; height: 60px; margin-left: -24px; display: grid; place-items: start center; bottom: 0; }
+.road .flag { transform: translateY(-14px); }
+.flag span { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-weight: 700; transition: transform var(--quick) var(--ease); }
+.flag::after { content: ''; position: absolute; top: 32px; height: 22px; width: 2px; background: var(--ink); }
+.flag:hover span { transform: translateY(-4px); }
+.hours span { position: absolute; bottom: 4px; padding-left: 5px; font-size: 0.8125rem; color: var(--muted); border-left: 1.5px solid var(--line); white-space: nowrap; }
+.least { margin-top: 18px; font-weight: 600; }
+.list { margin-top: 14px; }
+.list li { display: grid; gap: 6px 32px; padding: 20px 0; border-top: 1.5px solid var(--line); align-items: center; }
+.list li:first-child { border-top: 0; }
+.time { font-size: clamp(2.5rem, 10vw, 3.5rem); white-space: nowrap; }
+.list li:first-child .time { font-size: clamp(4rem, 19vw, 7rem); }
+.word { font-weight: 600; font-size: 1.125rem; }
+.why { color: var(--muted); }
+.acts { display: flex; gap: 10px; margin-top: 8px; }
+.rough { margin-top: 18px; }
+.rough li { display: grid; grid-template-columns: 11.5rem 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.rough span { color: var(--muted); }
+@media (max-width: 420px) { .rough li { grid-template-columns: 1fr; gap: 0; } }
+@media (min-width: 900px) { .list li { grid-template-columns: minmax(340px, 4fr) 5fr auto; } .road { height: 270px; } .road svg { height: 238px; } }

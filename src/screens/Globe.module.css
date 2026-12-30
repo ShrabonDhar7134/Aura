@@ -1,0 +1,14 @@
+.globe { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 40svh; padding: calc(84px + env(safe-area-inset-top, 0px)) 0 0; pointer-events: none; }
+.say { padding: 0 var(--gutter); }
+.hint { margin-top: 10px; max-width: 34ch; }
+.panel { pointer-events: auto; background: var(--surface); border-radius: 28px 28px 0 0; padding: 24px var(--gutter) calc(var(--dock) + 24px); }
+.pin { width: 48px; height: 48px; display: grid; place-items: center; }
+.none { color: var(--muted); }
+.duel { display: grid; margin-top: 20px; padding: 14px 0 4px; text-decoration: none; border-top: 5px solid var(--accent); }
+.duel b { font: 400 1.5rem/1.2 var(--display); font-variation-settings: 'wght' 620, 'wdth' 92; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.duel span { color: var(--muted); margin-top: 6px; }
+@media (min-width: 900px) {
+  .globe { gap: 28px; justify-content: flex-start; padding: 104px var(--gutter) calc(var(--dock) + 10px); }
+  .say { padding: 0; max-width: 520px; }
+  .panel { width: 400px; border-radius: 28px; padding: 24px 26px; max-height: calc(100svh - 370px); min-height: 300px; overflow-y: auto; }
+}

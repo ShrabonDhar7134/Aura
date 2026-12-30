@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { SCREENS } from '../app/routes';
 import { searchKnown } from '../data/cities';
-import { DEMOS } from '../data/demos';
+import { DEMOS, SAMPLES } from '../data/demos';
 import { searchPlaces } from '../data/openMeteo';
 import type { City } from '../data/types';
 import { PROFILE_IDS, PROFILES } from '../engine';
+import { openCity } from '../screens/Globe';
 import { SHOWCASE_BUILD, useStore } from '../store/store';
 import { goLive, playFromStart } from '../store/time';
 import css from './CommandMenu.module.css';
@@ -32,7 +33,7 @@ export function useCitySearch(q: string): { cities: City[]; state: 'idle' | 'sea
 }
 
 export function CommandMenu() {
-  const { panel, set, saved, loadCity, loadDemo, leaveDemo, weather, paused, sound } = useStore();
+  const { panel, set, saved, loadDemo, leaveDemo, weather, paused, sound } = useStore();
   const go = useNavigate();
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
@@ -50,7 +51,7 @@ export function CommandMenu() {
 
   const cmds = useMemo((): Cmd[] => {
     const to = (path: string, hash = '') => () => { void go(path + hash); };
-    const city = (c: City): Cmd => ({ id: `c-${c.id}`, group: 'Cities', name: c.name, hint: c.region, icon: 'pin', run: () => { void loadCity(c); void go('/'); } });
+    const city = (c: City): Cmd => ({ id: `c-${c.id}`, group: 'Cities', name: c.name, hint: c.region, icon: 'pin', run: () => { openCity(c); void go('/'); } });
     const all: Cmd[] = [
       ...SCREENS.map((s): Cmd => ({ id: s.path, group: 'Go to', name: s.name, hint: s.hint, icon: s.icon, run: to(s.path) })),
       ...PROFILE_IDS.map((p): Cmd => ({ id: p, group: 'Who is asking', name: PROFILES[p].name, hint: PROFILES[p].question, icon: p, words: 'profile', run: () => set({ profile: p }) })),
@@ -61,19 +62,21 @@ export function CommandMenu() {
       { id: 'plan', group: 'Do', name: 'Plan it', hint: 'Save a window to your calendar', icon: 'calendar', words: 'ics calendar save', run: to('/move') },
       { id: 'pack', group: 'Do', name: 'Pack for it', hint: 'What to carry, and why', icon: 'check', words: 'umbrella water sunscreen', run: to('/timeline', '#pack') },
       { id: 'light', group: 'Do', name: 'Light Chaser', hint: 'Golden and blue hour, with a sun compass', icon: 'photographer', words: 'golden hour blue compass', run: to('/timeline', '#light') },
-      { id: 'duel', group: 'Do', name: 'City Duel', hint: 'Two skies, one verdict', icon: 'globe', words: 'compare versus', run: to('/globe', '#duel') },
+      { id: 'duel', group: 'Do', name: 'City Duel', hint: 'Two skies, one verdict', icon: 'globe', words: 'compare versus', run: to('/globe/duel') },
       { id: 'card', group: 'Do', name: 'Sky Postcard', hint: "Turn today's sky into art", icon: 'download', words: 'share image png', run: to('/my-aura', '#postcard') },
       { id: 'journal', group: 'Do', name: 'Sky Journal', hint: 'Keep today, and how it felt', icon: 'star', words: 'diary collage', run: to('/my-aura', '#journal') },
       { id: 'sound', group: 'Do', name: sound ? 'Turn sound off' : 'Turn sound on', hint: 'Wind, rain and night, made in the browser', icon: sound ? 'mute' : 'sound', words: 'soundscape audio ambience', run: () => set({ sound: !sound }) },
+      { id: 'setup', group: 'Do', name: 'Set up again', hint: 'Who you are and where', icon: 'aura', words: 'onboarding welcome profile city', run: () => set({ panel: 'welcome' }) },
+      { id: 'sources', group: 'Do', name: 'Sources and limits', icon: 'check', words: 'about privacy credits open-meteo cams', run: to('/my-aura', '#sources') },
       { id: 'still', group: 'Do', name: paused ? 'Let the sky move' : 'Hold the sky still', icon: paused ? 'play' : 'pause', words: 'pause motion', run: () => set({ paused: !paused }) },
       ...DEMOS.map((d): Cmd => ({ id: d.id, group: 'Demo scenarios', name: d.name, hint: d.blurb, icon: 'timeline', words: 'demo scenario', run: () => { loadDemo(d.id); void go('/'); } })),
       ...(weather?.source === 'demo' && !SHOWCASE_BUILD ? [{ id: 'leave', group: 'Demo scenarios', name: 'Leave the demo', hint: 'Back to the live forecast', icon: 'close', run: leaveDemo } satisfies Cmd] : []),
     ];
     const f = q.trim().toLowerCase();
     const found = f ? all.filter((c) => `${c.name} ${c.hint ?? ''} ${c.words ?? ''} ${c.group}`.toLowerCase().includes(f)) : all;
-    const places = SHOWCASE_BUILD ? [] : (f ? cities : saved).map(city);
+    const places = (SHOWCASE_BUILD ? (f ? cities.filter((c) => SAMPLES.some((s) => s.city!.id === c.id)) : []) : f ? cities : saved).map(city);
     return [...places, ...found];
-  }, [q, cities, saved, weather, paused, sound, go, loadCity, loadDemo, leaveDemo, set]);
+  }, [q, cities, saved, weather, paused, sound, go, loadDemo, leaveDemo, set]);
 
   const run = (c: Cmd | undefined) => { if (!c) return; set({ panel: 'none' }); c.run(); };
   const keys = (e: React.KeyboardEvent) => {

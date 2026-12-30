@@ -1,0 +1,11 @@
+.chaser { display: grid; gap: 34px; align-items: center; }
+.counts { display: grid; gap: 26px; margin-top: 22px; }
+.counts > div { padding-left: 20px; border-left: 8px solid #e6803a; }
+.counts > [data-k='blue'] { border-color: #5d7f95; }
+.counts p:first-child { font-weight: 600; }
+.count { font-size: clamp(2.5rem, 11vw, 4.5rem); margin: 6px 0; }
+.small { color: var(--muted); font-size: 0.9375rem; }
+.compass { max-width: 380px; margin-inline: auto; width: 100%; text-align: center; }
+.compass svg { width: 100%; margin-bottom: 10px; }
+.compass text { font: 600 17px var(--body); fill: var(--ink); }
+@media (min-width: 900px) { .chaser { grid-template-columns: 7fr 5fr; } .counts { grid-template-columns: 1fr 1fr; } }

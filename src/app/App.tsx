@@ -1,10 +1,13 @@
 import { LazyMotion, MotionConfig } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
+import { MoreSheet } from '../components/MoreSheet';
+import { Welcome } from '../components/Welcome';
 import { CommandMenu } from '../components/CommandMenu';
 import { Dock } from '../components/Dock';
 import { TopBar } from '../components/TopBar';
 import Now from '../screens/Now';
+import { NotFound } from '../screens/NotFound';
 import { useAdvice, useCalm } from '../store/hooks';
 import { useStore } from '../store/store';
 import { startClock } from '../store/time';
@@ -13,11 +16,22 @@ import { stage, wake } from '../world/stage';
 import { Backdrop } from './Backdrop';
 import { screenAt } from './routes';
 
+const Timeline = lazy(() => import('../screens/Timeline'));
+const Breathe = lazy(() => import('../screens/Breathe'));
+const Move = lazy(() => import('../screens/Move'));
+const Globe = lazy(() => import('../screens/Globe'));
+const Duel = lazy(() => import('../features/Duel'));
+const Alerts = lazy(() => import('../screens/Alerts'));
+const MyAura = lazy(() => import('../screens/MyAura'));
+const Tour = lazy(() => import('../features/Tour').then((x) => ({ default: x.Tour })));
+
 const features = () => import('./motion').then((x) => x.default);
 
 export function App() {
   const { pathname, hash } = useLocation();
   const calm = useCalm();
+  const touring = useStore((s) => s.touring);
+  const sound = useStore((s) => s.sound);
   const [hero, setHero] = useState(true);
   const onHero = useCallback((v: boolean) => setHero(v), []);
   const here = screenAt(pathname);
@@ -34,17 +48,28 @@ export function App() {
 
   useEffect(() => { if (calm) document.documentElement.dataset.calm = ''; else delete document.documentElement.dataset.calm; }, [calm]);
 
+  useEffect(() => {
+    if (!sound) return;
+    let stop: (() => void) | null = null, gone = false;
+    void import('../features/sound').then((x) => { if (!gone) stop = x.startSound(); });
+    return () => { gone = true; stop?.(); };
+  }, [sound]);
+
   // A new screen: move the camera, start at the top, and put focus on its heading.
   useEffect(() => {
-    stage.scene = here?.scene ?? 'now';
+    stage.scene = pathname.startsWith('/globe/duel') ? 'duel' : here?.scene ?? 'now';
     wake(2400);
     document.title = `${here && here.path !== '/' ? `${here.title}, ` : ''}AURA`;
     if (first.current) { first.current = false; if (!hash) return; }
-    const id = setTimeout(() => {
+    // Screens load on demand, so wait for the one we asked for.
+    let tries = 0;
+    const id = setInterval(() => {
       const target = hash ? document.getElementById(hash.slice(1)) : null;
+      if (!(target ?? document.getElementById('title')) && ++tries < 40) return;
+      clearInterval(id);
       if (target) { target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); } else { scrollTo(0, 0); document.getElementById('title')?.focus({ preventScroll: true }); }
     }, 60);
-    return () => clearTimeout(id);
+    return () => clearInterval(id);
   }, [pathname, hash, here]);
 
   return (
@@ -53,12 +78,25 @@ export function App() {
         <Backdrop />
         <TopBar />
         <main key={pathname} className="page">
-          <Routes>
-            <Route path="/" element={<Now onHero={onHero} />} />
-          </Routes>
+          <Suspense fallback={<div className="hold" />}>
+            <Routes>
+              <Route path="/" element={<Now onHero={onHero} />} />
+              <Route path="/timeline" element={<Timeline />} />
+              <Route path="/breathe" element={<Breathe />} />
+              <Route path="/move" element={<Move />} />
+              <Route path="/globe" element={<Globe />} />
+              <Route path="/globe/duel" element={<Duel />} />
+              <Route path="/alerts" element={<Alerts />} />
+              <Route path="/my-aura" element={<MyAura />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </main>
         <Dock hideTime={pathname === '/' && hero} />
         <CommandMenu />
+        <MoreSheet />
+        <Welcome />
+        {touring && <Suspense fallback={null}><Tour /></Suspense>}
         <Announcer />
       </MotionConfig>
     </LazyMotion>

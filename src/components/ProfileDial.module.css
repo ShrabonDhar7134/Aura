@@ -7,11 +7,11 @@
 .dial[data-open] .menu { visibility: visible; opacity: 1; transition: opacity 260ms 120ms; }
 .shadow { position: absolute; right: 0; top: 0; width: 150vmax; height: 0; transform-origin: right center; rotate: calc(var(--angle) * -1); transition: rotate 420ms cubic-bezier(0.3, 1.3, 0.4, 1); }
 .shadow::before { content: ''; position: absolute; right: 0; top: -13vmax; width: 100%; height: 26vmax; background: var(--ink); opacity: 0.13; clip-path: polygon(100% 50%, 0 0, 0 100%); }
-.ray { position: absolute; right: 0; top: -28px; height: 56px; width: min(330px, 100vw - 60px); padding-right: 66px; display: flex; align-items: center; justify-content: flex-end; transform-origin: right center; rotate: calc(var(--a) * -1); font: 400 clamp(1.75rem, 7.6vw, 2.5rem)/1 var(--display); font-variation-settings: 'wght' 480, 'wdth' 80; white-space: nowrap; color: var(--muted); transition: rotate 520ms cubic-bezier(0.3, 1.25, 0.4, 1) calc(var(--i) * 30ms), color var(--quick); }
+.ray { position: absolute; right: 0; top: -28px; height: 56px; width: min(780px, 100vw - 44px); padding-right: clamp(112px, 19vw, 270px); display: flex; align-items: center; justify-content: flex-end; transform-origin: right center; rotate: calc(var(--a) * -1); font: 400 clamp(1.75rem, 8.2vw, 4.75rem)/1 var(--display); font-variation-settings: 'wght' 480, 'wdth' 80; white-space: nowrap; color: var(--muted); transition: rotate 520ms cubic-bezier(0.3, 1.25, 0.4, 1) calc(var(--i) * 30ms), color var(--quick); }
 .dial:not([data-open]) .ray { rotate: 0deg; }
 .ray span { transition: font-variation-settings 260ms var(--ease); }
 .ray[data-focus] { color: var(--ink); }
 .ray[data-focus] span { font-variation-settings: 'wght' 780, 'wdth' 92; }
-.ray[aria-checked='true']::after { content: ''; position: absolute; right: 40px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.ray[aria-checked='true']::after { content: ''; position: absolute; right: clamp(74px, 15vw, 220px); width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
 .question { position: fixed; left: var(--gutter); bottom: calc(40px + env(safe-area-inset-bottom, 0px)); max-width: 11em; font: 400 clamp(2rem, 8vw, 3.5rem)/1 var(--display); font-variation-settings: 'wght' 520, 'wdth' 84; animation: in 300ms var(--ease); }
 @keyframes in { from { opacity: 0; transform: translateY(10px); } }

@@ -11,4 +11,7 @@ export const SCREENS: Screen[] = [
   { path: '/alerts', name: 'Alerts', title: 'Alerts', icon: 'alerts', scene: 'alerts', timed: false, hint: 'Heat, UV, wind, rain and air notices' },
   { path: '/my-aura', name: 'My Aura', title: 'My Aura', icon: 'aura', scene: 'aura', timed: false, hint: 'Profile, layout, units and keepsakes' },
 ];
-export const screenAt = (path: string): Screen | undefined => SCREENS.find((s) => s.path === (path.replace(/\/+$/, '') || '/'));
+export const screenAt = (path: string): Screen | undefined => {
+  const p = path.replace(/\/+$/, '') || '/';
+  return SCREENS.find((s) => s.path === (p === '/globe/duel' ? '/globe' : p));
+};

@@ -13,16 +13,16 @@ import { activity, shooting, stage, stirs, wake, type Scene } from './stage';
 import { U } from './uniforms';
 
 type V3 = [number, number, number];
-interface Shot { pos: V3; look: V3; fov: number; /** Shifts the picture sideways, share of width. */ shift?: number }
+interface Shot { pos: V3; look: V3; fov: number; /** Shifts the picture sideways, share of width. */ shift?: number; /** Raises the picture above a panel, share of height. */ lift?: number }
 /** [phone, wide] */
 const SHOTS: Record<Exclude<Scene, 'globe'>, [Shot, Shot]> = {
   now: [{ pos: [-5, 7, 64], look: [1.5, 7.6, 0], fov: 32 }, { pos: [-7, 9, 60], look: [0, 7.4, 0], fov: 32, shift: -0.1 }],
-  timeline: [{ pos: [46, 13, 44], look: [1, 12.5, 0], fov: 32 }, { pos: [50, 12, 30], look: [0, 10, 0], fov: 32 }],
+  timeline: [{ pos: [44, 11, 52], look: [1, 7.6, 0], fov: 32, lift: 0.37 }, { pos: [50, 12, 30], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
   breathe: [{ pos: [4, 5.4, 21], look: [2, 7.6, -10], fov: 44 }, { pos: [4, 5.4, 21], look: [2, 7.4, -10], fov: 42 }],
-  move: [{ pos: [-7.6, 1.5, 13.6], look: [2.5, 5.4, -8], fov: 46 }, { pos: [-8.6, 1.7, 14.6], look: [4.5, 5, -8], fov: 40 }],
-  alerts: [{ pos: [24, 40, 54], look: [0, 12, 0], fov: 32 }, { pos: [22, 34, 48], look: [-3, 7, 0], fov: 32, shift: -0.12 }],
-  aura: [{ pos: [-12, -5, 66], look: [0, 9, 0], fov: 34 }, { pos: [-16, -5, 60], look: [0, 4, 0], fov: 34, shift: -0.22 }],
-  duel: [{ pos: [0, 7, 64], look: [0, 7.6, 0], fov: 32 }, { pos: [0, 9, 60], look: [0, 7.4, 0], fov: 32 }],
+  move: [{ pos: [-16, 5, 46], look: [2, 7, 0], fov: 32, lift: 0.37 }, { pos: [-20, 5, 44], look: [2, 7, 0], fov: 32, shift: -0.12, lift: 0.34 }],
+  alerts: [{ pos: [30, 15, 58], look: [0, 7.6, 0], fov: 32, lift: 0.37 }, { pos: [28, 15, 52], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
+  aura: [{ pos: [-26, 9, 60], look: [0, 7.6, 0], fov: 32, lift: 0.37 }, { pos: [-26, 10, 54], look: [0, 7.4, 0], fov: 32, shift: -0.12, lift: 0.34 }],
+  duel: [{ pos: [0, 7, 58], look: [0.5, 7.6, 0], fov: 32, lift: 0.24 }, { pos: [0, 9, 60], look: [0, 7.4, 0], fov: 32, lift: 0.3 }],
 };
 const PALE = toLab('#ffffff');
 const rgb = (c: Lab, out: Color, linear = false) => { const [r, g, b] = toRgb(c); return linear ? out.setRGB(r ** 2.2, g ** 2.2, b ** 2.2, 'srgb-linear') : out.setRGB(r, g, b, 'srgb-linear'); };
@@ -49,7 +49,7 @@ export function Rig() {
   }, []);
   const hemi = useMemo(() => new HemisphereLight(0xffffff, 0xffffff, 1), []);
   const planet = useRef<Group>(null), earth = useRef<Group>(null), city = useRef<Group>(null);
-  const s = useRef({ soft: [target(env.a), target(env.a)] as [Soft, Soft], pos: new Vector3(), look: new Vector3(), fov: 32, shift: 0, mix: 0, sun: new Vector3(), lastSun: new Vector3(9, 9, 9), t: 0, amb: 1, first: true, sx: 0.5, sy: 0.5, px: 0, py: 0, spinX: 0, spinY: 0 });
+  const s = useRef({ soft: [target(env.a), target(env.a)] as [Soft, Soft], pos: new Vector3(), look: new Vector3(), fov: 32, shift: 0, lift: 0, mix: 0, sun: new Vector3(), lastSun: new Vector3(9, 9, 9), t: 0, amb: 1, first: true, sx: 0.5, sy: 0.5, px: 0, py: 0, spinX: 0, spinY: 0 });
 
   useEffect(() => {
     return () => { key.shadow.map?.dispose(); key.dispose(); };
@@ -64,7 +64,8 @@ export function Rig() {
   useFrame((_, rawDt) => {
     const c = s.current;
     const calm = isCalm();
-    const { paused, city: place } = useStore.getState();
+    const { paused, city: chosen, weather: shown } = useStore.getState();
+    const place = shown?.city ?? chosen;
     const dt = Math.min(rawDt, 0.05);
     const snap = c.first || calm;
     const ease = (rate: number) => (snap ? 1 : 1 - Math.exp(-rate * Math.min(rawDt, 0.1)));
@@ -134,7 +135,7 @@ export function Rig() {
     const vx = shot.pos[0], vy = shot.pos[1] - drop * 9, vz = shot.pos[2] + drop * 6;
     c.pos.x += (vx - c.pos.x) * r; c.pos.y += (vy - c.pos.y) * r; c.pos.z += (vz - c.pos.z) * r;
     c.look.x += (shot.look[0] - c.look.x) * r; c.look.y += (shot.look[1] - drop * 6 - c.look.y) * r; c.look.z += (shot.look[2] - c.look.z) * r;
-    c.fov += (shot.fov - c.fov) * r; c.shift += ((shot.shift ?? 0) - c.shift) * r;
+    c.fov += (shot.fov - c.fov) * r; c.shift += ((shot.shift ?? 0) - c.shift) * r; c.lift += ((shot.lift ?? 0) - c.lift) * r;
     // Parallax stays under two degrees.
     c.px += ((calm || paused ? 0 : stage.px) - c.px) * ease(2.5); c.py += ((calm || paused ? 0 : stage.py) - c.py) * ease(2.5);
     const m = c.mix, rise = m * m * (3 - 2 * m);
@@ -149,13 +150,13 @@ export function Rig() {
       const e = (Math.pow(far / 60, rise) - 1) / (far / 60 - 1);
       cam.position.lerp(out, e);
       aim.lerp(CENTRE, Math.min(1, e * 3.2));
-      if (portrait) aim.y += far * 0.045 * e; // lifts the Earth above the panel
+      if (portrait) aim.y -= far * 0.02 * e;
     }
     cam.fov = c.fov; cam.near = m > 0.02 ? 1 : 0.4; cam.far = 90 + 5200 * smooth(0, 0.05, m) + 300;
     cam.aspect = size.width / size.height;
     cam.lookAt(aim);
     const shift = c.shift * (1 - rise) + (portrait ? 0 : -0.16 * rise);
-    cam.setViewOffset(size.width, size.height, shift * size.width, 0, size.width, size.height);
+    cam.setViewOffset(size.width, size.height, shift * size.width, c.lift * (1 - rise) * size.height, size.width, size.height);
     cam.updateProjectionMatrix();
 
     // Globe.
@@ -168,23 +169,23 @@ export function Rig() {
       const sp = stage.spin;
       if (isGlobe) { sp.y += sp.vy; sp.x = MathUtils.clamp(sp.x + sp.vx, -1.1, 1.1); sp.vy *= 0.94; sp.vx *= 0.94; if (Math.abs(sp.vx) + Math.abs(sp.vy) > 0.0004) wake(200); }
       else { sp.x *= 1 - ease(3); sp.y *= 1 - ease(3); sp.vx = sp.vy = 0; }
-      planet.current.rotation.set(sp.x, Math.PI * rise + sp.y, 0, 'XYZ');
+      planet.current.rotation.set(sp.x + 0.5 * rise, Math.PI * rise + sp.y, 0, 'XYZ');
       city.current.scale.setScalar(1 + 0.6 * rise);
-      city.current.visible = !(isGlobe && m > 0.55 && earth.current.quaternion.angleTo(qFrom) > 0.02);
+      city.current.visible = m < 0.72 && !(isGlobe && m > 0.55 && earth.current.quaternion.angleTo(qFrom) > 0.02);
     }
 
     // Sky uniforms that depend on the camera.
     const pr = gl.getPixelRatio();
     U.uRes.value.set(size.width * pr, size.height * pr);
     const pitch = Math.asin(MathUtils.clamp((aim.y - cam.position.y) / Math.max(0.01, aim.distanceTo(cam.position)), -1, 1));
-    U.uHorizon.value = MathUtils.lerp(MathUtils.clamp(0.5 - Math.tan(pitch) / Math.tan((cam.fov * Math.PI) / 360) / 2 - 0.1, 0.04, 0.6), -0.4, rise);
+    U.uHorizon.value = MathUtils.lerp(MathUtils.clamp(0.5 - Math.tan(pitch) / Math.tan((cam.fov * Math.PI) / 360) / 2 - 0.1, 0.04, 0.6) + c.lift, -0.4, rise);
     U.uFogBase.value = cam.position.distanceTo(c.look) - 12;
     const spl = stage.split;
     U.uSplit.value = spl === null || !env.b ? 1e6 : spl * size.width * pr;
     const up = (e: Env, i: 0 | 1) => {
       const p = U.uSunP.value[i]!;
       if (i === 0 && stage.sun) p.set(stage.sun.x, 1 - stage.sun.y);
-      else { const h = (i ? duel.h() : clock.h) % 24; p.set(0.08 + (0.84 * h) / 24, U.uHorizon.value + 0.02 + 0.4 * Math.sin(Math.max(-0.4, (e.altitude * Math.PI) / 180)) * 0.9); }
+      else { const h = (i ? duel.h() : clock.h) % 24; p.set(0.08 + (0.84 * h) / 24, Math.min(0.77, U.uHorizon.value + 0.04 + 0.3 * Math.sin(Math.max(-0.4, (e.altitude * Math.PI) / 180)))); }
       U.uSunOn.value[i] = smooth(-3, 0.5, e.altitude) * (1 - rise);
     };
     up(env.a, 0);

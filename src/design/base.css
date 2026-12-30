@@ -39,3 +39,4 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after { animati
 html[data-calm] .page { animation: fade 240ms ease both !important; }
 @keyframes fade { from { opacity: 0; } }
 @media (forced-colors: active) { .btn { border: 1px solid; } }
+.hold { min-height: 100svh; }
